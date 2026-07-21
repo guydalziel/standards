@@ -10,9 +10,10 @@ kebab-case: lowercase ASCII letters, digits, and hyphens only. No spaces, no cap
 "friendly" name.
 
 - Good: path `py-cli-common`, name `py-cli-common`.
-- Bad (found in this org): path `py-aws-route53-manager`, name `AWS Route53 Manager`; path `tf-aws-network-vpc`,
-  name `Terraform AWS VPC Network`; path `py-fastapi-k8s-helm`, name `4C Security Reference Architecture`
-  (a name with no visible relationship to its own path).
+- Bad (found and fixed in this org): path `aws-route53-manager`, name was `AWS Route53 Manager`; path
+  `tf-aws-network-vpc`, name was `Terraform AWS VPC Network`; path `py-fastapi-k8s-helm`, name was
+  `4C Security Reference Architecture` (a name with no visible relationship to its own path). All three now
+  have name equal to path.
 
 `name` and `path` are independent GitLab fields — nothing enforces the name being kebab-case or matching
 the path, so they drift apart silently the moment someone types a capitalized, spaced title into the
