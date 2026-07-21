@@ -46,5 +46,5 @@ Symlink this domain's skill directory into your personal Claude Code skills dire
 relative links to the docs in this same `python/` directory keep working:
 
 ```bash
-ln -s /home/gdalziel/repos/engineering/standards/python/skills/python-standards ~/.claude/skills/python-standards
+ln -s /home/gdalziel/repos/reference/standards/python/skills/python-standards ~/.claude/skills/python-standards
 ```

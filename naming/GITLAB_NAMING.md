@@ -24,7 +24,7 @@ distribution, and the console-script entry point — no translation step between
 
 ## Groups
 
-Same rule. A subgroup that exists purely for organisation (`tooling`, `iac`, `engineering`) is named that one
+Same rule. A subgroup that exists purely for organisation (`tooling`, `iac`, `reference`) is named that one
 path word, not an expanded phrase like "Operations Tooling" or "Infrastructure as Code".
 
 ## Human-Readable Labels Go in `description`, Not `name`

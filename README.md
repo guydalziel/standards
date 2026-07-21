@@ -28,9 +28,9 @@ Each domain (and `naming/`) has a `skills/<name>/` directory with a `SKILL.md` w
 Code. Symlink whichever ones you want active into your personal skills directory:
 
 ```bash
-ln -s /home/gdalziel/repos/engineering/standards/naming/skills/naming-standards       ~/.claude/skills/naming-standards
-ln -s /home/gdalziel/repos/engineering/standards/python/skills/python-standards       ~/.claude/skills/python-standards
-ln -s /home/gdalziel/repos/engineering/standards/terraform/skills/terraform-standards ~/.claude/skills/terraform-standards
+ln -s /home/gdalziel/repos/reference/standards/naming/skills/naming-standards       ~/.claude/skills/naming-standards
+ln -s /home/gdalziel/repos/reference/standards/python/skills/python-standards       ~/.claude/skills/python-standards
+ln -s /home/gdalziel/repos/reference/standards/terraform/skills/terraform-standards ~/.claude/skills/terraform-standards
 ```
 
 Each `SKILL.md` links to its own domain's docs by relative path (e.g. `../../CODING_STANDARDS.md`), so it only
