@@ -1,0 +1,59 @@
+# GitLab Naming
+
+Applies to every GitLab group and project, regardless of language — this is not a Python-specific rule,
+it just lives alongside the other house standards.
+
+## The Rule
+
+A group or project's **name** and **path** must be the identical string, and that string must be
+kebab-case: lowercase ASCII letters, digits, and hyphens only. No spaces, no capital letters, no separate
+"friendly" name.
+
+- Good: path `py-cli-common`, name `py-cli-common`.
+- Bad (found in this org): path `py-aws-route53-manager`, name `AWS Route53 Manager`; path `tf-aws-network-vpc`,
+  name `Terraform AWS VPC Network`; path `py-fastapi-k8s-helm`, name `4C Security Reference Architecture`
+  (a name with no visible relationship to its own path).
+
+`name` and `path` are independent GitLab fields — nothing enforces the name being kebab-case or matching
+the path, so they drift apart silently the moment someone types a capitalized, spaced title into the
+"Project name" field when creating a repo.
+
+For a Python project, this string is also the package's `project.name` in `pyproject.toml` (see
+CODING_STANDARDS.md), so the same string names the git repo, the GitLab URL, the PyPI/package-registry
+distribution, and the console-script entry point — no translation step between any of them.
+
+## Groups
+
+Same rule. A subgroup that exists purely for organisation (`tooling`, `iac`, `engineering`) is named that one
+path word, not an expanded phrase like "Operations Tooling" or "Infrastructure as Code".
+
+## Human-Readable Labels Go in `description`, Not `name`
+
+If a more descriptive label is wanted, put it in the group's or project's **description** field. A
+description is free text and doesn't leak into clone URLs, breadcrumbs, tab-completion, or
+cross-repository references — that is exactly where "Operations Tooling" or "AWS Route53 Manager" belongs
+if it's wanted at all.
+
+## Creating a New Group or Project
+
+Set `name` explicitly to the same string as `path` at creation time. Do not accept whatever capitalized,
+spaced text was typed into a "Project name" field and leave it as the display name while GitLab
+auto-slugifies a different string into `path`.
+
+## Fixing an Existing Group or Project
+
+Changing `name` to match `path` does **not** change `path`, so it does not change the clone URL, CI
+variables, container registry prefix, or web URL — this is a display-string fix only, safe to apply without
+coordinating a rename/redirect.
+
+```bash
+# Project (id_or_path is the numeric ID or URL-encoded path_with_namespace)
+curl --request PUT --header "PRIVATE-TOKEN: <token>" \
+  "https://gitlab.com/api/v4/projects/<id_or_path>" \
+  --data "name=<path>"
+
+# Group
+curl --request PUT --header "PRIVATE-TOKEN: <token>" \
+  "https://gitlab.com/api/v4/groups/<id_or_path>" \
+  --data "name=<path>"
+```

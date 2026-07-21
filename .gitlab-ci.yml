@@ -1,0 +1,36 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - when: never
+
+stages:
+  - validate
+
+default:
+  interruptible: true
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHONUNBUFFERED: "1"
+
+python:
+  stage: validate
+  image: python:${PYTHON_VERSION}
+  parallel:
+    matrix:
+      - PYTHON_VERSION: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+  cache:
+    key:
+      files:
+        - python/pyproject.toml
+      prefix: "python-${PYTHON_VERSION}"
+    paths:
+      - .cache/pip/
+  before_script:
+    - python -m pip install --upgrade pip hatch
+  script:
+    - cd python
+    - hatch run test
+    - hatch run ruff check .

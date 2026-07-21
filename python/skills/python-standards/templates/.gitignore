@@ -1,0 +1,3 @@
+example_package/_version.py
+**/__pycache__/
+dist/

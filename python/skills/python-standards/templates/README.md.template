@@ -1,0 +1,93 @@
+# Example Package
+
+`example-package` is a small command-line utility. Replace this paragraph with a real description once the
+project has an actual purpose.
+
+The implementation lives under `example_package/` and is exposed both as an installed console command and as
+`python -m example_package`.
+
+## Requirements
+
+- Python 3.10 or newer
+- `py-cli-common` (installed automatically as a dependency; see BUILD.md for registry access)
+
+All commands below assume `python3` resolves to Python 3.10 or newer.
+
+Install the package with:
+
+```bash
+python3 -m pip install .
+```
+
+Build source and wheel distributions with Hatch:
+
+```bash
+hatch build
+```
+
+Create a local development environment with Hatch and run the test suite:
+
+```bash
+hatch run test
+```
+
+If you prefer `pip`, install a local development environment with:
+
+```bash
+python3 -m pip install -e '.[dev]'
+```
+
+## License
+
+This project is licensed under the GNU General Public License, version 3 or any later version (`GPL-3.0-or-later`).
+See [LICENSE](LICENSE).
+
+## Versioning
+
+Build versions come from Git tags through `hatch-vcs`.
+
+- Tag releases with a normal version tag such as `v1.2.3`.
+- Building from that exact tag resolves to `1.2.3`.
+- Building from later commits resolves to a development version such as `1.2.4.dev3+g<hash>`.
+- Building from a dirty working tree adds an unclean local suffix, for example `+g<hash>.dYYYYMMDD`.
+
+This repository currently has no Git tags, so add an initial version tag before expecting stable release
+numbering from Hatch.
+
+## Usage
+
+After installation, the package exposes the `example-package` console script. You can also run it directly
+from a checkout with `python -m example_package`.
+
+```text
+example-package [-h] [--log-level {TRACE,DEBUG,INFO,SUCCESS,WARNING,ERROR,CRITICAL}] [--log-timestamps]
+```
+
+### Options
+
+```text
+options:
+  -h, --help            show this help message and exit
+  --log-level {TRACE,DEBUG,INFO,SUCCESS,WARNING,ERROR,CRITICAL}
+                        Console log verbosity, default: INFO.
+  --log-timestamps      Include timestamps in console log output.
+```
+
+## Testing
+
+Run the unit test suite with:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+## Notes
+
+- The codebase targets Python 3.10+ and uses native union annotations.
+- Package metadata, runtime dependencies, a console entry point, and tool configuration live in `pyproject.toml`.
+- The project uses Hatchling with `hatch-vcs`, so package versions are derived from Git tags instead of a hard-coded value.
+- The package metadata declares `GPL-3.0-or-later` and ships the full license text in `LICENSE`.
+- Console logs are optimised for interactive CLI use: no timestamps by default, normal output on `stdout`, and
+  warnings/errors on `stderr`, via `py-cli-common`.
+- This project follows the house standards documented in `python-tooling` (`CODING_STANDARDS.md`, `SECURITY.md`,
+  `TESTING.md`, `PROJECT_STRUCTURE.md`).

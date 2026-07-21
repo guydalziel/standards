@@ -1,0 +1,75 @@
+[build-system]
+requires = ["hatch-vcs>=0.4", "hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example-package"
+dynamic = ["version"]
+description = "One-sentence description of what this CLI does."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Guy Dalziel", email = "me@guydalziel.dev" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "py-cli-common>=0.1",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+]
+
+[project.scripts]
+example-package = "example_package.cli:main"
+
+[tool.hatch.version]
+source = "vcs"
+
+[tool.hatch.version.raw-options]
+local_scheme = "node-and-date"
+version_scheme = "guess-next-dev"
+
+[tool.hatch.build.hooks.vcs]
+version-file = "example_package/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["example_package"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/example_package",
+    "/BUILD.md",
+    "/LICENSE",
+    "/README.md",
+    "/tests",
+]
+
+[tool.hatch.envs.default]
+features = ["dev"]
+
+[tool.hatch.envs.default.scripts]
+test = "python -m unittest discover -s tests -v"
+build = "hatch build"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["example_package/_version.py"]
+
+[tool.ruff.lint]
+select = ["B", "E", "F", "I", "UP"]

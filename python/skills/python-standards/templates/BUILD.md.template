@@ -1,0 +1,124 @@
+# Build Guide
+
+This project uses Hatch for local environments, test execution, and package builds.
+
+The CLI is exposed as the installed `example-package` command and as `python -m example_package`. The project
+does not keep a separate top-level wrapper script in the repository.
+
+## Prerequisites
+
+- Python 3.10 or newer
+- `hatch` installed locally
+- Git metadata available for the repository
+
+Install Hatch if needed:
+
+```bash
+python3 -m pip install hatch
+```
+
+## Quick Start
+
+Build both the source distribution and wheel:
+
+```bash
+hatch build
+```
+
+Run the test suite:
+
+```bash
+hatch test
+```
+
+Remove build artifacts:
+
+```bash
+hatch clean
+```
+
+## Build Commands
+
+Build all configured targets:
+
+```bash
+hatch build
+```
+
+Build only the wheel:
+
+```bash
+hatch build -t wheel
+```
+
+Build only the source distribution:
+
+```bash
+hatch build -t sdist
+```
+
+Build artifacts are written to `dist/`.
+
+## Running Tests
+
+The recommended command is:
+
+```bash
+hatch test
+```
+
+This repository also defines a default environment script:
+
+```bash
+hatch run test
+```
+
+That script runs:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Versioning
+
+Package versions are derived from Git tags through `hatch-vcs`.
+
+- Tag `v1.2.3` checked out exactly: `1.2.3`
+- Three commits after `v1.2.3`: `1.2.4.dev3+g<hash>`
+- Dirty checkout after those commits: `1.2.4.dev3+g<hash>.dYYYYMMDD`
+
+## Tagging Releases
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+hatch build
+```
+
+## Installing py-cli-common
+
+This project depends on `py-cli-common`, published to the `tooling/py-cli-common` GitLab project's package
+registry rather than public PyPI.
+
+For local development and CI, configure pip with an extra index pointing at that registry:
+
+```bash
+export PIP_EXTRA_INDEX_URL="https://gitlab.com/api/v4/projects/dalziel-engineering%2Ftooling%2Fpy-cli-common/packages/pypi/simple"
+hatch run test
+```
+
+`py-cli-common` is public, so this registry is readable without a token. If it (or any dependency published
+the same way) is ever made private, the URL above needs a token embedded as
+`https://__token__:<token>@gitlab.com/...`, supplied via environment variable or a masked CI/CD variable —
+never committed to this repository.
+
+To develop against a local checkout of `py-cli-common` instead of the published version:
+
+```bash
+pip install -e /path/to/py-cli-common
+```
+
+## No-Tag Behaviour
+
+This project does not define a fallback version. If there is no suitable Git tag, version detection is
+expected to fail during build time.
