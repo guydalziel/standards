@@ -2,7 +2,7 @@
 
 ## Role Directory Structure
 
-A role has exactly the subdirectories it needs — no empty stubs for future use. Compare `kube-cluster`'s three
+A role has exactly the subdirectories it needs — no empty stubs for future use. Compare `kubeadm-aws-spot`'s three
 node-prep roles:
 
 | Role | `defaults/` | `tasks/` | `handlers/` | `templates/` | Why |

@@ -5,7 +5,7 @@ right thing at runtime. Both bugs below passed lint and syntax-check clean.
 
 ## Idempotency: `when` Must Be a Real Expression, Not a String
 
-`kube-cluster`'s `containerd` role had a task meant to regenerate `config.toml` only when it was missing,
+`kubeadm-aws-spot`'s `containerd` role had a task meant to regenerate `config.toml` only when it was missing,
 empty, or stale:
 
 ```yaml
@@ -35,7 +35,7 @@ sub-clause in a boolean chain is a red flag — read it back as "always true" an
 
 ## Verify Module Arguments Against Real Runtime Semantics
 
-`kube-cluster`'s `kfirewall` role added a rich rule meant to allow Calico's IP-in-IP overlay (IP protocol
+`kubeadm-aws-spot`'s `kfirewall` role added a rich rule meant to allow Calico's IP-in-IP overlay (IP protocol
 number **4**):
 
 ```yaml

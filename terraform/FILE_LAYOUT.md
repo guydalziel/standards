@@ -2,7 +2,7 @@
 
 A numbered-prefix convention for splitting a Terraform/OpenTofu root module or reusable module into files,
 so the file name alone tells you where in the config → vars → resources → outputs pipeline something lives,
-without opening it. Derived from house Terraform stacks (`kube-cluster`, `aws-vpc-lookup`,
+without opening it. Derived from house Terraform stacks (`kubeadm-aws-spot`, `aws-vpc-lookup`,
 `aws-security-group`, `tf-aws-network-vpc`) after auditing them for drift — three different names were in use
 for the same file before this was written down.
 

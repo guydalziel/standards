@@ -5,7 +5,7 @@ Every version pin lives in exactly one file: `group_vars/all/versions.yml`. Nowh
 
 ## The Problem
 
-`kube-cluster`'s `ansible/site.yml` centralizes its Kubernetes version correctly:
+`kubeadm-aws-spot`'s `ansible/site.yml` centralizes its Kubernetes version correctly:
 
 ```yaml
 # ansible/site.yml

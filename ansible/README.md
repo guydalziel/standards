@@ -1,6 +1,6 @@
 # ansible
 
-House conventions for Ansible playbooks and roles, derived from `kube-cluster`'s node-prep and cluster
+House conventions for Ansible playbooks and roles, derived from `kubeadm-aws-spot`'s node-prep and cluster
 bootstrap automation — including two real bugs found in review (an idempotency check that was always true, a
 firewalld rule that allowed the wrong protocol number) and the fixes.
 
