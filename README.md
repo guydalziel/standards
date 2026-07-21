@@ -12,6 +12,7 @@ everything specific to it.
 ```
 standards/
 ├── naming/          cross-cutting: GitLab group/project naming
+├── ansible/         domain: role layout, centralized version config, runtime correctness
 ├── python/          domain: coding, structure, security, testing, plus a scaffold skill
 └── terraform/        domain: file layout convention
 ```
@@ -29,6 +30,7 @@ Code. Symlink whichever ones you want active into your personal skills directory
 
 ```bash
 ln -s ~/repos/reference/standards/naming/skills/naming-standards       ~/.claude/skills/naming-standards
+ln -s ~/repos/reference/standards/ansible/skills/ansible-standards     ~/.claude/skills/ansible-standards
 ln -s ~/repos/reference/standards/python/skills/python-standards       ~/.claude/skills/python-standards
 ln -s ~/repos/reference/standards/terraform/skills/terraform-standards ~/.claude/skills/terraform-standards
 ```
