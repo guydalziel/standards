@@ -9,7 +9,7 @@ right thing at runtime. Both bugs below passed lint and syntax-check clean.
 empty, or stale:
 
 ```yaml
-# Before — always truthy, so this task "changed" and restarted containerd on every single run
+# Before: always truthy, so this task "changed" and restarted containerd on every single run
 when:
   - not _containerd_config.stat.exists or
     _containerd_config.stat.size == 0 or
@@ -17,10 +17,10 @@ when:
 ```
 
 The stray double quotes around the third clause turn it into a Jinja **string literal**, not a boolean
-sub-expression — a non-empty string is always truthy, so the whole `or` chain is always true.
+sub-expression. A non-empty string is always truthy, so the whole `or` chain is always true.
 
 ```yaml
-# After — a real 3-part boolean expression
+# After: a real 3-part boolean expression
 when: >-
   not _containerd_config.stat.exists or
   _containerd_config.stat.size == 0 or
@@ -28,10 +28,10 @@ when: >-
 ```
 
 Only the outer quoting changed. The inner `'version = '` single-quoted string is a legitimate Jinja literal
-used correctly inside `not in` — the bug was the *wrapping* quotes, not that one.
+used correctly inside `not in`. The bug was the *wrapping* quotes, not that one.
 
 **Check:** for any multi-clause `when:`, mentally evaluate it as Python/Jinja, not as English. A quoted
-sub-clause in a boolean chain is a red flag — read it back as "always true" and ask why.
+sub-clause in a boolean chain is a red flag; read it back as "always true" and ask why.
 
 ## Verify Module Arguments Against Real Runtime Semantics
 
@@ -39,30 +39,30 @@ sub-clause in a boolean chain is a red flag — read it back as "always true" an
 number **4**):
 
 ```yaml
-# Before — lints clean, applies clean, does not unblock protocol 4
+# Before: lints clean, applies clean, does not unblock protocol 4
 rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="ipip" accept'
 ```
 
 `firewalld` resolves a non-numeric `protocol value` via the target OS's `/etc/protocols`. On Rocky Linux,
-`/etc/protocols` names protocol **94** `ipip` and protocol **4** `ipv4` — the opposite of what the rule's
+`/etc/protocols` names protocol **94** `ipip` and protocol **4** `ipv4`, the opposite of what the rule's
 author assumed. The rule was syntactically valid, applied without error, and allowed the wrong protocol
 number. Cross-node pod networking stayed broken; nothing in `ansible-lint` or `firewalld`'s own validation
 could have caught it.
 
 ```yaml
-# After — numeric, unambiguous across distros
+# After: numeric, unambiguous across distros
 rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="4" accept'
 ```
 
 **Check:** any module argument that names a protocol, port, or option via a string the *target OS* resolves
 (not Ansible itself) needs verifying against that OS, not just against the module's own documentation. Prefer
-the numeric/unambiguous form when one exists precisely because name resolution is a second, OS-specific
+the numeric/unambiguous form when one exists, precisely because name resolution is a second, OS-specific
 lookup a reviewer can't see from the YAML alone.
 
 ## `changed_when` / `failed_when` on Every `command`/`shell` Task
 
 `ansible.builtin.command` and `ansible.builtin.shell` report `changed: true` unconditionally unless told
-otherwise — they have no idea whether the command they ran actually changed anything. Every such task needs
+otherwise. They have no idea whether the command they ran actually changed anything. Every such task needs
 an explicit, reasoned `changed_when`/`failed_when`, not the module default. `cni_calico`'s idempotency check
 is the pattern to copy:
 
@@ -96,5 +96,5 @@ its two `delegate_to: localhost` tasks explicitly override with `become: false`:
 ```
 
 **Check:** any task with `delegate_to: localhost` (or any host outside the play's normal target) inside a
-`become: true` play needs its own explicit `become:` — don't assume delegation implies a fresh privilege
+`become: true` play needs its own explicit `become:`. Don't assume delegation implies a fresh privilege
 context.
