@@ -1,14 +1,13 @@
 ---
 name: terraform-standards
-description: House Terraform/OpenTofu file layout convention (the 00-providers/10-backend/20-variables/.../90-outputs numbering). Use when writing, reviewing, or reorganizing files in a Terraform root module or reusable module.
+description: House Terraform/OpenTofu conventions covering file layout (00-providers/10-backend/.../90-outputs numbering), code style, module design, state security, and CI testing gates. Use when writing, reviewing, or reorganizing a Terraform root module or reusable module.
 ---
 
 # Terraform Standards
 
 ## When to Use This
 
-Applies to any Terraform or OpenTofu root module or reusable module — this covers file layout only, not
-resource design, provider choice, or state strategy.
+Applies to any Terraform or OpenTofu root module or reusable module.
 
 ## Reviewing or Writing a Stack's Files
 
@@ -26,6 +25,27 @@ Flag, and fix if asked to:
   splits to justify the rename.
 - A real value (a real CIDR, account ID, or credential) sitting in a tracked `terraform.tfvars` instead of a
   gitignored one with a committed `terraform.tfvars.example` alongside it.
+
+## Writing or Reviewing Code Style
+
+Read [`../../CODE_STYLE.md`](../../CODE_STYLE.md) and apply it directly: formatting, resource/data source
+naming, required tags, expression style, and provider version pinning.
+
+## Designing or Reviewing Module Boundaries
+
+Read [`../../MODULE_DESIGN.md`](../../MODULE_DESIGN.md) when a module's scope, inputs/outputs, source
+versioning, or a lifecycle meta-argument (`create_before_destroy`, `prevent_destroy`, `ignore_changes`) is in
+question.
+
+## State and Secrets
+
+Read [`../../SECURITY.md`](../../SECURITY.md) when setting up or reviewing a backend, or when a variable or
+output might carry a secret.
+
+## CI Setup
+
+Read [`../../TESTING.md`](../../TESTING.md) for the required pipeline checks (`fmt`, `validate`, `tflint`, a
+security scanner) and the plan-idempotency and no-manual-changes rules.
 
 ## Reorganizing an Existing Stack
 
