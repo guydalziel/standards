@@ -38,7 +38,7 @@ One play per logical stage, tagged so a stage can run alone:
   tags: [prep]
   roles: [k8s_node_prep, containerd, kfirewall]
 
-- name: Initialise the control plane and CNI
+- name: Initialize the control plane and CNI
   hosts: control
   tags: [bootstrap]
   roles: [kubeadm_init, cni_calico]
@@ -52,7 +52,7 @@ to determine.
 
 Play order encodes the real dependency chain, since Ansible runs plays top to bottom: init-and-CNI before
 join (a worker's join step delegates a token-generation task to the control node, so control must already be
-initialised), join before the final verify-and-fetch play.
+initialized), join before the final verify-and-fetch play.
 
 ## `ansible.cfg` and `requirements.yml`
 

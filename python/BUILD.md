@@ -1,6 +1,6 @@
 # Build Guide
 
-This repository is documentation and a Claude Code skill, not a distributable Python package — there is
+This repository is documentation and a Claude Code skill, not a distributable Python package. There is
 nothing to `hatch build` or publish. Hatch is used only to run its test suite and linter with the same
 tooling as the projects these standards apply to.
 
@@ -29,7 +29,7 @@ python -m unittest discover -s tests -v
 
 This includes `tests/test_scaffold.py`, which copies `skills/python-standards/templates/` into a temporary
 directory, renames the `example_package`/`example-package` placeholders, and runs the generated project's own
-test suite — proving the scaffold template stays valid as the standards evolve.
+test suite, proving the scaffold template stays valid as the standards evolve.
 
 ## Linting
 

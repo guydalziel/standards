@@ -14,7 +14,7 @@ module's own files are organized once its scope is decided.
 - Expose only the inputs and outputs a caller actually needs. A module's variable list is its API surface, and
   a wide one invites callers to depend on incidental detail.
 - Reference module sources by an immutable version or tag, never a branch. A branch reference means the
-  module's behavior can change under a consumer without their `terraform init` noticing anything.
+  module's behaviour can change under a consumer without their `terraform init` noticing anything.
 
 ## Lifecycle Meta-Arguments
 

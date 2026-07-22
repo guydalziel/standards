@@ -2,12 +2,12 @@
 
 These standards are derived from two house Python CLI projects (`db-extract-events`,
 `aws-route53-manager`) and apply to any small Python CLI/tooling project of the same shape. Every rule below
-cites the concrete convention it comes from — this is not generic Python advice.
+cites the concrete convention it comes from; this is not generic Python advice.
 
 ## Python Version Baseline
 
 - Target Python 3.10 or newer. Use native `X | None` union syntax, not `Optional[X]`.
-- Do not add `from __future__ import annotations` — the 3.10 floor already supports the syntax used here
+- Do not add `from __future__ import annotations`. The 3.10 floor already supports the syntax used here
   without it.
 - Use `match`/`case` for structural validation of external payloads (see `HostedZone.from_api_payload` in
   `aws-route53-manager`'s `models.py`), not chains of `isinstance`/`in` checks.
@@ -16,7 +16,7 @@ cites the concrete convention it comes from — this is not generic Python advic
 
 ## Naming
 
-- Function names are verb-first and describe behavior: `validate_ttl`, `find_best_hosted_zone`,
+- Function names are verb-first and describe behaviour: `validate_ttl`, `find_best_hosted_zone`,
   `resolve_tenant_name`. Avoid noun-only names for functions that act (`ttl_validation` is a worse name than
   `validate_ttl`).
 - Prefix module-private helpers with a single leading underscore: `_normalise_dns_name`, `_drain_queue`,
@@ -30,12 +30,12 @@ cites the concrete convention it comes from — this is not generic Python advic
 
 - Every module has a one-line module docstring as its first statement, describing what the module is for
   (`"""Central loguru configuration for the extract-call-events CLI."""`), not restating the filename.
-- Every public function and class gets a one-line docstring describing *behavior*, not implementation:
+- Every public function and class gets a one-line docstring describing *behaviour*, not implementation:
   `"""Return the most specific hosted zone that can manage record_name."""`, not
   `"""Loops through hosted zones and checks each one."""`.
-- Do not add multi-paragraph docstrings or inline comments explaining *what* code does — well-named
+- Do not add multi-paragraph docstrings or inline comments explaining *what* code does. Well-named
   identifiers already do that. Reserve comments for a genuinely non-obvious *why*: a hidden constraint, a
-  workaround for a specific bug, or behavior that would surprise a reader (for example, the comment above
+  workaround for a specific bug, or behaviour that would surprise a reader (for example, the comment above
   `_STDLIB_LEVEL_EQUIVALENTS` in `py-cli-common`'s `logging.py` explaining that stdlib logging has no `TRACE`
   or `SUCCESS` level).
 
@@ -47,25 +47,25 @@ cites the concrete convention it comes from — this is not generic Python advic
 
 ## Data Classes
 
-- Model value objects as `@dataclass(frozen=True, slots=True)` — see `HostedZone`, `RecordChangeRequest`,
+- Model value objects as `@dataclass(frozen=True, slots=True)`; see `HostedZone`, `RecordChangeRequest`,
   `RecordChangeResult` in `aws-route53-manager`'s `models.py`.
 - Only use a mutable, non-frozen dataclass (or a plain class) when the object's identity is genuinely mutated
   after construction. Prefer constructing a new frozen instance over mutating an existing one.
-- Validate and normalise fields in `__post_init__`, writing through `object.__setattr__` since the dataclass is
+- Validate and normalize fields in `__post_init__`, writing through `object.__setattr__` since the dataclass is
   frozen (see `RecordChangeRequest.__post_init__`).
 
 ## Error Handling
 
 - Every package has a central `errors.py` with one base exception (`FooError(Exception)`) and specific
   subclasses per failure mode (`DependencyError`, `InvalidAwsResponseError`, `RecordValidationError`, ...).
-- Never raise a bare `ValueError` or `Exception` for a domain failure — always a named subclass of the
+- Never raise a bare `ValueError` or `Exception` for a domain failure: always a named subclass of the
   package's base exception. (`db-extract-events`'s original `secrets_manager.py` did this before being
   corrected to raise `SecretRetrievalError`; it's the one anti-pattern that motivated writing this document
   down.)
 - Always chain wrapped exceptions with `raise NewError(...) from original_exc`, never swallow the original
   traceback.
-- A validation-flavored exception may multiply-inherit both the package base exception and the relevant stdlib
-  exception when there's an established convention of catching that stdlib type — see
+- A validation-flavoured exception may multiply-inherit both the package base exception and the relevant stdlib
+  exception when there's an established convention of catching that stdlib type. See
   `RecordValidationError(Route53ManagerError, ValueError)` in `aws-route53-manager`'s `errors.py`. Use this
   sparingly; it is not a substitute for a real domain exception hierarchy.
 
@@ -76,7 +76,7 @@ cites the concrete convention it comes from — this is not generic Python advic
   message. See `Route53Manager._build_default_client` and `aws-route53-manager`'s own `logging.py`'s
   `_get_loguru_logger`.
 - This keeps `import package_name` itself always safe, even in an environment missing some of the declared
-  dependencies — useful for introspection, version checks, and fast test collection.
+  dependencies. This is useful for introspection, version checks, and fast test collection.
 - A module may also guard a module-level third-party import with a `try`/`except ModuleNotFoundError` that
   defines fallback exception classes, so the module can still be imported for its type names even without the
   dependency installed (see the `BotoCoreError`/`ClientError` fallback at the top of `manager.py`).

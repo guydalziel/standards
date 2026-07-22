@@ -16,8 +16,8 @@ Each module has exactly one responsibility. When a module starts doing two of th
 | Module | Responsibility |
 |---|---|
 | `cli.py` | argparse setup and the `main(argv) -> int` entry point only. No business logic. |
-| `errors.py` | Exception types only. No behavior. |
-| `logging.py` | Console logging setup only. Each project vendors its own copy rather than depending on a shared package — see CODING_STANDARDS.md's "Optional Dependencies" section. |
+| `errors.py` | Exception types only. No behaviour. |
+| `logging.py` | Console logging setup only. Each project vendors its own copy rather than depending on a shared package; see CODING_STANDARDS.md's "Optional Dependencies" section. |
 | `models.py` | Data shapes (dataclasses) and their own validation/normalisation. No I/O, no AWS/DB calls. |
 | `validation.py` | Input validation rules shared across models, independent of any one model. |
 | A domain module per concern (`manager.py`, `db_extract.py`, `db_client.py`) | Orchestration and I/O for one concern. |
@@ -26,7 +26,7 @@ Each module has exactly one responsibility. When a module starts doing two of th
 
 Split a module once it mixes more than one of {I/O, validation, orchestration}, or once it exceeds roughly
 150-200 lines. `db_extract.py`'s `extract_call_events` function is close to this line already because it
-combines batching, a background writer thread, and error translation in one function — a project reusing this
+combines batching, a background writer thread, and error translation in one function. A project reusing this
 skeleton with more workflow steps should split the writer thread into its own module rather than growing this
 function further.
 
@@ -49,7 +49,7 @@ function further.
 
 ## Package `__init__.py`
 
-- Import and re-export the package's public surface (exceptions, main entry functions, models) — but never
+- Import and re-export the package's public surface (exceptions, main entry functions, models), but never
   import `.cli` from `__init__.py`. Keeping `cli.py`'s `argparse`/logging-library imports out of the package's
   bare `import package_name` means the package stays importable for version checks and tests without pulling
   in the CLI's dependency chain.

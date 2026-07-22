@@ -53,5 +53,5 @@ security scanner) and the plan-idempotency and no-manual-changes rules.
 2. Move blocks with `git mv` where the whole file maps 1:1 to a new name (a pure rename); use targeted edits
    where a file needs to split or merge into an existing one.
 3. Run `tofu fmt -check` and, network access permitting, `tofu validate` after every move. A layout change
-   should never alter behavior, so both should report no drift beyond the file boundaries themselves.
-4. Commit the reorganization on its own, separate from any behavioral change in the same stack.
+   should never alter behaviour, so both should report no drift beyond the file boundaries themselves.
+4. Commit the reorganization on its own, separate from any behavioural change in the same stack.

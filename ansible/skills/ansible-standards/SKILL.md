@@ -31,7 +31,7 @@ role used the literal. Reject `latest` as a pin; it isn't one.
 ## Reviewing for Correctness
 
 Read [`../../CORRECTNESS.md`](../../CORRECTNESS.md). It is not covered by `ansible-lint` or
-`--syntax-check`, both of which prove parsing, not behavior. For every task, check:
+`--syntax-check`, both of which prove parsing, not behaviour. For every task, check:
 
 - **`when:` clauses**: evaluate each as a real boolean expression by hand. A quoted sub-clause inside a
   boolean chain is a red flag (reads as an always-true string literal).

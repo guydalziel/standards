@@ -7,7 +7,7 @@ description: House standards for small Python CLI/tooling projects (naming, stru
 
 ## When to Use This
 
-This skill applies to small Python command-line tools that talk to AWS and/or a database — the shape of
+This skill applies to small Python command-line tools that talk to AWS and/or a database: the shape of
 `db-extract-events` and `aws-route53-manager`. It is not a general Python style guide: it doesn't cover web
 applications, data science notebooks, or long-running services.
 
