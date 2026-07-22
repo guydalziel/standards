@@ -1,0 +1,22 @@
+# writing
+
+Cross-cutting technical writing conventions for all prose in this organisation's documentation: READMEs,
+standards docs, architecture notes, and code comments/docstrings. Not scoped to one language or tool.
+
+Derived from the USU Engineering Writing Center's technical writing standards, number-expression rules,
+tables and figures guidance, and common grammar mistakes page, adapted for software engineering
+documentation rather than printed academic reports, and written in Oxford English throughout.
+
+- [`VOICE.md`](VOICE.md): active voice, tone, readability, sentence structure, narrative perspective, and
+  the deliberate departures from the source material.
+- [`SPELLING.md`](SPELLING.md): Oxford spelling specifically (not the same as general British spelling), and
+  what's exempt from it (proper nouns, code identifiers, third-party API names).
+- [`NUMBERS.md`](NUMBERS.md): when to spell out a number versus use a numeral, with an identifiers exception
+  for port numbers, exit codes, and version numbers.
+- [`GRAMMAR.md`](GRAMMAR.md): comma, semicolon, and punctuation rules, including the British logical
+  quotation-punctuation convention.
+- [`TABLES.md`](TABLES.md): Markdown table formatting.
+- [`skills/writing-standards/`](skills/writing-standards/): a Claude Code skill that applies all of the
+  above when writing or reviewing prose.
+
+See the [repo root README](../README.md) for how this fits alongside the other standards domains.
