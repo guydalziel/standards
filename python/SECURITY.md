@@ -7,8 +7,8 @@
   `db-extract-events`'s `secrets_manager.py` retrieves and validates a DB credential but never logs the parsed
   `DbSecret` object itself.
 - Never commit a token, API key, or password to any tracked file. When a project depends on a private package
-  registry (see `py-cli-common`'s `BUILD.md`), the auth token is supplied via an environment variable or CI/CD
-  variable, never written into `pyproject.toml`, `.gitlab-ci.yml`, or any other committed file.
+  registry, the auth token is supplied via an environment variable or CI/CD variable, never written into
+  `pyproject.toml`, `.gitlab-ci.yml`, or any other committed file.
 
 ## Validating External Input
 

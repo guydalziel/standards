@@ -73,7 +73,8 @@ cites the concrete convention it comes from — this is not generic Python advic
 
 - Import optional third-party runtime dependencies (`boto3`, `loguru`) lazily, inside the function or method
   that needs them, guarded by `except ModuleNotFoundError` raising the package's `DependencyError` with a clear
-  message. See `Route53Manager._build_default_client` and `py-cli-common`'s `_get_loguru_logger`.
+  message. See `Route53Manager._build_default_client` and `aws-route53-manager`'s own `logging.py`'s
+  `_get_loguru_logger`.
 - This keeps `import package_name` itself always safe, even in an environment missing some of the declared
   dependencies — useful for introspection, version checks, and fast test collection.
 - A module may also guard a module-level third-party import with a `try`/`except ModuleNotFoundError` that

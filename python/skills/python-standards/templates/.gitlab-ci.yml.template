@@ -14,10 +14,6 @@ variables:
   PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONUNBUFFERED: "1"
-  # py-cli-common is a public project, so its package registry is readable without a token.
-  # If it (or any dependency published the same way) is ever made private, this needs a token
-  # embedded as https://__token__:<token>@gitlab.com/... via a masked CI/CD variable.
-  PIP_EXTRA_INDEX_URL: "https://gitlab.com/api/v4/projects/dalziel-engineering%2Ftooling%2Fpy-cli-common/packages/pypi/simple"
 
 python:
   stage: validate

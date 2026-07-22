@@ -21,7 +21,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "py-cli-common>=0.1",
+    "loguru>=0.7",
 ]
 
 [project.optional-dependencies]

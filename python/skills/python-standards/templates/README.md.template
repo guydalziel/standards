@@ -9,7 +9,7 @@ The implementation lives under `example_package/` and is exposed both as an inst
 ## Requirements
 
 - Python 3.10 or newer
-- `py-cli-common` (installed automatically as a dependency; see BUILD.md for registry access)
+- `loguru`
 
 All commands below assume `python3` resolves to Python 3.10 or newer.
 
@@ -88,6 +88,6 @@ python3 -m unittest discover -s tests -v
 - The project uses Hatchling with `hatch-vcs`, so package versions are derived from Git tags instead of a hard-coded value.
 - The package metadata declares `GPL-3.0-or-later` and ships the full license text in `LICENSE`.
 - Console logs are optimised for interactive CLI use: no timestamps by default, normal output on `stdout`, and
-  warnings/errors on `stderr`, via `py-cli-common`.
+  warnings/errors on `stderr`, via `loguru`.
 - This project follows the house standards documented in `python-tooling` (`CODING_STANDARDS.md`, `SECURITY.md`,
   `TESTING.md`, `PROJECT_STRUCTURE.md`).

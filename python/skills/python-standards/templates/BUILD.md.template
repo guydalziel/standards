@@ -95,29 +95,6 @@ git push origin v0.1.0
 hatch build
 ```
 
-## Installing py-cli-common
-
-This project depends on `py-cli-common`, published to the `tooling/py-cli-common` GitLab project's package
-registry rather than public PyPI.
-
-For local development and CI, configure pip with an extra index pointing at that registry:
-
-```bash
-export PIP_EXTRA_INDEX_URL="https://gitlab.com/api/v4/projects/dalziel-engineering%2Ftooling%2Fpy-cli-common/packages/pypi/simple"
-hatch run test
-```
-
-`py-cli-common` is public, so this registry is readable without a token. If it (or any dependency published
-the same way) is ever made private, the URL above needs a token embedded as
-`https://__token__:<token>@gitlab.com/...`, supplied via environment variable or a masked CI/CD variable —
-never committed to this repository.
-
-To develop against a local checkout of `py-cli-common` instead of the published version:
-
-```bash
-pip install -e /path/to/py-cli-common
-```
-
 ## No-Tag Behaviour
 
 This project does not define a fallback version. If there is no suitable Git tag, version detection is

@@ -27,11 +27,9 @@ then apply them directly to the code at hand.
    - Rename `pyproject.toml.template` → `pyproject.toml`, `README.md.template` → `README.md`,
      `BUILD.md.template` → `BUILD.md`, `.gitlab-ci.yml.template` → `.gitlab-ci.yml`.
    - Update the substituted name in: `pyproject.toml` (`name`, `[project.scripts]`), `README.md`, `BUILD.md`,
-     `cli.py`'s `PROGRAM_NAME` and `PACKAGE_NAME` constants.
-4. `py-cli-common` is already declared as a dependency in the template's `pyproject.toml` — see
-   [`../../BUILD.md`](../../BUILD.md) in `py-cli-common`'s own repo, or the new project's copied `BUILD.md`,
-   for how to authenticate against its package registry.
-5. Fill in the real `description` in `pyproject.toml` and `README.md`, and replace `run()` in `cli.py` with
+     `cli.py`'s `PROGRAM_NAME` constant, and `logging.py`'s hardcoded package name in
+     `_configure_library_logging`.
+4. Fill in the real `description` in `pyproject.toml` and `README.md`, and replace `run()` in `cli.py` with
    the project's actual workflow.
 
 ## Adding Tests

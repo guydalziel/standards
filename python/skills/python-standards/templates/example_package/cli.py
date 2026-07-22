@@ -3,7 +3,8 @@
 import argparse
 import sys
 
-from py_cli_common.logging import (
+from .errors import ExamplePackageError
+from .logging import (
     DEFAULT_LOG_LEVEL,
     SUPPORTED_LOG_LEVELS,
     LoggingConfigurationError,
@@ -11,9 +12,6 @@ from py_cli_common.logging import (
     logger,
 )
 
-from .errors import ExamplePackageError
-
-PACKAGE_NAME = "example_package"
 PROGRAM_NAME = "example-package"
 
 
@@ -56,7 +54,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         configure_logging(
             args.log_level,
-            package_name=PACKAGE_NAME,
             include_timestamps=args.log_timestamps,
         )
     except LoggingConfigurationError as exc:
