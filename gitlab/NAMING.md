@@ -26,7 +26,7 @@ step between any of them.
 
 ## Groups
 
-Same rule. A subgroup that exists purely for organisation (`tooling`, `iac`, `reference`) is named that one
+Same rule. A subgroup that exists purely for organization (`tooling`, `iac`, `reference`) is named that one
 path word, not an expanded phrase like "Operations Tooling" or "Infrastructure as Code".
 
 ## Human-Readable Labels Go in `description`, Not `name`

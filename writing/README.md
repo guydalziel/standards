@@ -1,6 +1,6 @@
 # writing
 
-Cross-cutting technical writing conventions for all prose in this organisation's documentation: READMEs,
+Cross-cutting technical writing conventions for all prose in this organization's documentation: READMEs,
 standards docs, architecture notes, and code comments/docstrings. Not scoped to one language or tool.
 
 Derived from the USU Engineering Writing Center's technical writing standards, number-expression rules,

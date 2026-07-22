@@ -1,6 +1,6 @@
 # Spelling: Oxford English
 
-All original prose in this organisation's documentation uses British spelling in Oxford University Press
+All original prose in this organization's documentation uses British spelling in Oxford University Press
 style ("Oxford spelling"), not mainstream British spelling and not American spelling. These are three
 different things, and Oxford spelling in particular is easy to get wrong by assuming it means the same as
 general British spelling.

@@ -1,6 +1,6 @@
 ---
 name: writing-standards
-description: House technical writing standard, Oxford English (organize/analyse spelling, active voice, number expression, grammar, and table formatting), for all prose in READMEs, standards docs, architecture notes, and code comments. Use when writing or reviewing any prose in this organisation's repositories.
+description: House technical writing standard, Oxford English (organize/analyse spelling, active voice, number expression, grammar, and table formatting), for all prose in READMEs, standards docs, architecture notes, and code comments. Use when writing or reviewing any prose in this organization's repositories.
 ---
 
 # Writing Standards
