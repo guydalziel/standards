@@ -1,9 +1,9 @@
 # Terraform File Layout
 
-A numbered-prefix convention for splitting a Terraform/OpenTofu root module or reusable module into files,
-so the file name alone tells you where in the config → vars → resources → outputs pipeline something lives,
+A numbered-prefix convention for splitting a Terraform/OpenTofu root module or reusable module into files, so
+the file name alone tells you where in the config → vars → resources → outputs pipeline something lives,
 without opening it. Derived from house Terraform stacks (`kubeadm-aws-spot`, `aws-vpc-lookup`,
-`aws-security-group`, `tf-aws-network-vpc`) after auditing them for drift — three different names were in use
+`aws-security-group`, `tf-aws-network-vpc`) after auditing them for drift. Three different names were in use
 for the same file before this was written down.
 
 Terraform does not care about file names or boundaries within a module; every file is concatenated by block
@@ -14,51 +14,51 @@ type. This convention exists purely for human navigation.
 | File | Contents | Present when |
 |---|---|---|
 | `00-providers.tf` | `terraform { required_version, required_providers }` block, plus `provider` block(s) | Always |
-| `10-backend.tf` | `terraform { backend "..." {} }` block only | Only when using a non-default (e.g. `s3`) backend — omit for local state and for reusable modules, which never declare their own backend |
+| `10-backend.tf` | `terraform { backend "..." {} }` block only | Only when using a non-default (e.g. `s3`) backend; omitted for local state and for reusable modules, which never declare their own backend |
 | `20-variables.tf` | every `variable` block | Always, if the config takes any input |
 | `30-locals.tf` | every `locals` block | Only if the config needs derived values |
 | `40-data.tf` | every `data` block | Only if the config reads external state |
 | `70-main.tf` | the config's primary `resource`/`module` blocks | Always |
-| `71-`, `72-`, … | named splits of `70` when one file covers more than a reviewer can hold in view at once | Only when a stack earns it — see Splitting `70`, below |
+| `71-`, `72-`, … | named splits of `70` when one file covers more than a reviewer can hold in view at once | Only when a stack earns it; see Splitting `70`, below |
 | `90-outputs.tf` | every `output` block | Only if the config exposes outputs |
 
-Gaps at `50`, `60`, and `80` are deliberate, not oversights — they leave room to insert a new category later
+Gaps at `50`, `60`, and `80` are deliberate, not oversights. They leave room to insert a new category later
 without renumbering every file that follows it.
 
 ## Splitting `70`
 
 `70-main.tf` may split into `71-*.tf`, `72-*.tf`, and so on when the config's resources cover more than one
-distinct sub-concern within the same domain — see `aws-vpc-k8stest`'s `70-network.tf` (VPC + subnets),
-`71-connectivity.tf` (IGW + NAT gateway), `72-routes.tf` (route tables): three sub-concerns of "provision this
-VPC," not three unrelated features.
+distinct sub-concern within the same domain. See `aws-vpc-k8stest`'s `70-network.tf` (VPC + subnets),
+`71-connectivity.tf` (IGW + NAT gateway), and `72-routes.tf` (route tables): three sub-concerns of "provision
+this VPC," not three unrelated features.
 
 `70-main.tf` itself keeps the literal name `main` in the common case, where a config's resources are one
-cohesive block worth reading together — see `aws-ec2-instances/70-main.tf` (AMI lookup + instances + rendered
+cohesive block worth reading together. See `aws-ec2-instances/70-main.tf` (AMI lookup + instances + rendered
 inventory) or `aws-security-group/70-main.tf`. A config is only allowed to rename `70-main.tf` to something
 domain-specific (`70-network.tf`) when it also uses `71-`/`72-` splits, so the rename signals "this is the
 first of several," not "I felt like a different name today."
 
-Do not invent a one-off numbered slot for a single resource or module call that doesn't need its own file —
-see Anti-Pattern, below.
+Do not invent a one-off numbered slot for a single resource or module call that doesn't need its own file. See
+Anti-Pattern, below.
 
 ## Anti-Pattern: an Ad Hoc Numbered Slot
 
-`aws-ec2-instances` originally had a `60-security.tf` holding one `module "sg_k8s_cluster"` call, given its
-own number for no structural reason — it wasn't a data source, a distinct sub-concern of `70`, or anything
-else the numbering scheme has a category for. It was folded into `70-main.tf`. A module or resource call
-belongs in `70-main.tf` (or an earned `71-`/`72-` split) unless it is itself one of the five categories above.
+`aws-ec2-instances` originally had a `60-security.tf` holding one `module "sg_k8s_cluster"` call, given its own
+number for no structural reason: it wasn't a data source, a distinct sub-concern of `70`, or anything else the
+numbering scheme has a category for. It was folded into `70-main.tf`. A module or resource call belongs in
+`70-main.tf` (or an earned `71-`/`72-` split) unless it is itself one of the five categories above.
 
 ## Reusable Modules
 
-A reusable module (no backend, often no `locals`/`data`) still uses the same numbering with the
-non-applicable files simply absent — see `aws-vpc-lookup` (`00-providers.tf`, `20-variables.tf`,
-`30-locals.tf`, `40-data.tf`, `90-outputs.tf`, no `70-main.tf` since the module has no resources of its own,
-only data lookups) and `aws-security-group` (`00-providers.tf`, `20-variables.tf`, `30-locals.tf`,
-`70-main.tf`, `90-outputs.tf`, no `40-data.tf` since it has no data sources).
+A reusable module (no backend, often no `locals`/`data`) still uses the same numbering with the non-applicable
+files simply absent. See `aws-vpc-lookup` (`00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `40-data.tf`,
+`90-outputs.tf`, no `70-main.tf` since the module has no resources of its own, only data lookups) and
+`aws-security-group` (`00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `70-main.tf`, `90-outputs.tf`, no
+`40-data.tf` since it has no data sources).
 
 ## Fixed File Names Outside This Scheme
 
-`terraform.tfvars`, `terraform.tfvars.example`, and `.terraform.lock.hcl` keep their Terraform-mandated names
-— they are never renamed into the numbered scheme. `terraform.tfvars` (real values) is always gitignored;
+`terraform.tfvars`, `terraform.tfvars.example`, and `.terraform.lock.hcl` keep their Terraform-mandated names;
+they are never renamed into the numbered scheme. `terraform.tfvars` (real values) is always gitignored, and
 `terraform.tfvars.example` (placeholder values, safe to commit) is always tracked. See the `naming/` and
 `python/SECURITY.md` standards for why real values never enter git history in the first place.

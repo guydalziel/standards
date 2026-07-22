@@ -17,10 +17,10 @@ Read [`../../FILE_LAYOUT.md`](../../FILE_LAYOUT.md), then check or place each fi
 
 Flag, and fix if asked to:
 
-- A `00-terraform.tf` name instead of `00-providers.tf` (the file's contents — `terraform{}` + `provider{}`
-  blocks — are unchanged; only the name is wrong).
-- Any numbered slot outside the six categories in `FILE_LAYOUT.md` (e.g. a `60-security.tf` holding a single
-  module call) — fold it into `70-main.tf` or an earned split.
+- A `00-terraform.tf` name instead of `00-providers.tf`. The file's contents (`terraform{}` + `provider{}`
+  blocks) are unchanged; only the name is wrong.
+- Any numbered slot outside the six categories in `FILE_LAYOUT.md`, such as a `60-security.tf` holding a
+  single module call. Fold it into `70-main.tf` or an earned split.
 - A `70-main.tf` renamed to something domain-specific (e.g. `70-network.tf`) when the stack has no `71-`/`72-`
   splits to justify the rename.
 - A real value (a real CIDR, account ID, or credential) sitting in a tracked `terraform.tfvars` instead of a
@@ -52,6 +52,6 @@ security scanner) and the plan-idempotency and no-manual-changes rules.
 1. Read `FILE_LAYOUT.md`'s table and decide the target file for each existing block.
 2. Move blocks with `git mv` where the whole file maps 1:1 to a new name (a pure rename); use targeted edits
    where a file needs to split or merge into an existing one.
-3. Run `tofu fmt -check` and, network access permitting, `tofu validate` after every move — a layout change
+3. Run `tofu fmt -check` and, network access permitting, `tofu validate` after every move. A layout change
    should never alter behavior, so both should report no drift beyond the file boundaries themselves.
 4. Commit the reorganization on its own, separate from any behavioral change in the same stack.
