@@ -1,7 +1,7 @@
 # GitLab Naming
 
-Applies to every GitLab group and project, regardless of language — this is not a Python-specific rule,
-it just lives alongside the other house standards.
+Applies to every GitLab group and project, regardless of language. This is not a Python-specific rule, it
+just lives alongside the other house standards.
 
 ## The Rule
 
@@ -15,13 +15,14 @@ kebab-case: lowercase ASCII letters, digits, and hyphens only. No spaces, no cap
   `4C Security Reference Architecture` (a name with no visible relationship to its own path). All three now
   have name equal to path.
 
-`name` and `path` are independent GitLab fields — nothing enforces the name being kebab-case or matching
+`name` and `path` are independent GitLab fields; nothing enforces the name being kebab-case or matching
 the path, so they drift apart silently the moment someone types a capitalized, spaced title into the
 "Project name" field when creating a repo.
 
 For a Python project, this string is also the package's `project.name` in `pyproject.toml` (see
-CODING_STANDARDS.md), so the same string names the git repo, the GitLab URL, the PyPI/package-registry
-distribution, and the console-script entry point — no translation step between any of them.
+[`../python/CODING_STANDARDS.md`](../python/CODING_STANDARDS.md)), so the same string names the git repo,
+the GitLab URL, the PyPI/package-registry distribution, and the console-script entry point: no translation
+step between any of them.
 
 ## Groups
 
@@ -32,7 +33,7 @@ path word, not an expanded phrase like "Operations Tooling" or "Infrastructure a
 
 If a more descriptive label is wanted, put it in the group's or project's **description** field. A
 description is free text and doesn't leak into clone URLs, breadcrumbs, tab-completion, or
-cross-repository references — that is exactly where "Operations Tooling" or "AWS Route53 Manager" belongs
+cross-repository references. That is exactly where "Operations Tooling" or "AWS Route53 Manager" belongs
 if it's wanted at all.
 
 ## Creating a New Group or Project
@@ -44,7 +45,7 @@ auto-slugifies a different string into `path`.
 ## Fixing an Existing Group or Project
 
 Changing `name` to match `path` does **not** change `path`, so it does not change the clone URL, CI
-variables, container registry prefix, or web URL — this is a display-string fix only, safe to apply without
+variables, container registry prefix, or web URL. This is a display-string fix only, safe to apply without
 coordinating a rename/redirect.
 
 ```bash
