@@ -1,0 +1,171 @@
+# Shared CI for a reusable Terraform/OpenTofu module.
+#
+# A module repository includes this file rather than carrying its own copy:
+#
+#   include:
+#     - project: dalziel-engineering/reference/standards
+#       ref: main
+#       file: terraform/ci/module.gitlab-ci.yml
+#
+# Implements the required checks in terraform/TESTING.md: formatting,
+# validation, a linter, a security scanner, and the house policy set.
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+    - when: never
+
+stages:
+  - lint
+  - validate
+  - policy
+
+default:
+  interruptible: true
+
+variables:
+  TOFU_IMAGE: "ghcr.io/opentofu/opentofu:1.10.10"
+  TFLINT_IMAGE: "ghcr.io/terraform-linters/tflint:v0.55.1"
+  TRIVY_IMAGE: "aquasec/trivy:0.58.1"
+  CONFTEST_IMAGE: "openpolicyagent/conftest:v0.56.0"
+
+# terraform/CODE_STYLE.md: formatting is whatever the formatter produces.
+# -check fails the build rather than rewriting, so formatting stays visible
+# in the diff instead of being fixed silently.
+tofu_fmt:
+  stage: lint
+  image:
+    name: $TOFU_IMAGE
+    entrypoint: [""]
+  script:
+    - tofu fmt -check -recursive -diff
+
+# tflint catches what validate does not: unused declarations, provider
+# argument mistakes, deprecated syntax.
+tflint:
+  stage: lint
+  image:
+    name: $TFLINT_IMAGE
+    entrypoint: [""]
+  script:
+    - tflint --init
+    - tflint --recursive --minimum-failure-severity=warning
+
+tofu_validate:
+  stage: validate
+  image:
+    name: $TOFU_IMAGE
+    entrypoint: [""]
+  script:
+    - tofu init -backend=false -input=false
+    - tofu validate
+
+# terraform/TESTING.md requires a security scanner. Misconfigurations are
+# caught here rather than at apply time in a consuming stack.
+trivy:
+  stage: validate
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  script:
+    - trivy config --exit-code 1 --severity HIGH,CRITICAL .
+
+# The house policy set, evaluated against the module source.
+#
+# A reusable module never produces a plan in CI, so a Spacelift plan policy
+# can never see it. This is the only point at which a module's own contract
+# is checked before release.
+conftest:
+  stage: policy
+  image:
+    name: $CONFTEST_IMAGE
+    entrypoint: [""]
+  script:
+    - mkdir -p .policy
+    - |
+      cat > .policy/module.rego <<'REGO'
+      package main
+
+      import rego.v1
+
+      # Policies for Terraform module source, derived from the house standards in
+      # dalziel-engineering/reference/standards.
+      #
+      # These evaluate the configuration itself, not a plan. A reusable module never
+      # produces a plan in CI, so a Spacelift plan policy can never see it; these
+      # rules are the only enforcement point a module gets before release.
+
+      # terraform/INTERFACE.md: every variable declares a description.
+      deny contains msg if {
+      	some name, body in input.variable
+      	not body.description
+      	msg := sprintf("variable %q has no description", [name])
+      }
+
+      # terraform/INTERFACE.md: a variable description does not end in a full stop.
+      deny contains msg if {
+      	some name, body in input.variable
+      	endswith(body.description, ".")
+      	msg := sprintf("variable %q description ends in a full stop", [name])
+      }
+
+      # terraform/INTERFACE.md: every variable declares an explicit type.
+      deny contains msg if {
+      	some name, body in input.variable
+      	not body.type
+      	msg := sprintf("variable %q has no explicit type", [name])
+      }
+
+      # terraform/INTERFACE.md: nullable is declared rather than left to default true.
+      deny contains msg if {
+      	some name, body in input.variable
+      	not has_key(body, "nullable")
+      	msg := sprintf("variable %q does not declare nullable", [name])
+      }
+
+      # terraform/INTERFACE.md: any is too loose for a module contract.
+      deny contains msg if {
+      	some name, body in input.variable
+      	body.type == "${any}"
+      	msg := sprintf("variable %q is typed any; use a precise type", [name])
+      }
+
+      # terraform/INTERFACE.md: every output declares a description.
+      deny contains msg if {
+      	some name, body in input.output
+      	not body.description
+      	msg := sprintf("output %q has no description", [name])
+      }
+
+      # terraform/INTERFACE.md: an output description does not end in a full stop.
+      deny contains msg if {
+      	some name, body in input.output
+      	endswith(body.description, ".")
+      	msg := sprintf("output %q description ends in a full stop", [name])
+      }
+
+      # terraform/CODE_STYLE.md: provider constraints are pessimistic, not open-ended.
+      deny contains msg if {
+      	some provider, spec in input.terraform.required_providers
+      	not startswith(spec.version, "~>")
+      	msg := sprintf("provider %q constraint %q is not pessimistic", [provider, spec.version])
+      }
+
+      # terraform/CODE_STYLE.md: the CLI is pinned as well as the providers.
+      deny contains msg if {
+      	input.terraform
+      	not input.terraform.required_version
+      	msg := "terraform block does not set required_version"
+      }
+
+      # terraform/CODE_STYLE.md: a reusable module receives its provider from the caller.
+      deny contains msg if {
+      	input.provider
+      	msg := "module declares a provider block; reusable modules take providers from the caller"
+      }
+
+      has_key(o, k) if _ = o[k]
+      REGO
+    - conftest test --parser hcl2 --policy .policy --all-namespaces *.tf

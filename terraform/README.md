@@ -13,6 +13,8 @@ House Terraform/OpenTofu conventions.
 - [`SECURITY.md`](SECURITY.md): remote state locking/encryption, state access, secrets handling, and secure
   defaults.
 - [`DOCUMENTATION.md`](DOCUMENTATION.md): module README structure and the `example/` directory convention.
+- [`POLICY.md`](POLICY.md): where Rego runs, what each enforcement point can see, and how to add a rule.
+- [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml): shared CI for a module repository.
 - [`TESTING.md`](TESTING.md): required CI checks, test depth, plan idempotency, the no-manual-changes rule,
   and the pre-merge review checklist.
 - [`skills/terraform-standards/`](skills/terraform-standards/): a Claude Code skill that applies these when
