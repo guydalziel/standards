@@ -9,6 +9,12 @@ for the same file before this was written down.
 Terraform does not care about file names or boundaries within a module; every file is concatenated by block
 type. This convention exists purely for human navigation.
 
+The wider Terraform community uses unnumbered names instead: `versions.tf`, `providers.tf`, `variables.tf`,
+`locals.tf`, `data.tf`, `main.tf`, `outputs.tf`. That set carries no ordering, so a directory listing sorts
+`data.tf` above `variables.tf` and tells a reader nothing about which file feeds which. House stacks use the
+numbered scheme below. Expect the unnumbered names in third-party modules and don't renumber someone else's
+module to match.
+
 ## The Rule
 
 | File | Contents | Present when |
@@ -60,5 +66,13 @@ files simply absent. See `aws-vpc-lookup` (`00-providers.tf`, `20-variables.tf`,
 
 `terraform.tfvars`, `terraform.tfvars.example`, and `.terraform.lock.hcl` keep their Terraform-mandated names;
 they are never renamed into the numbered scheme. `terraform.tfvars` (real values) is always gitignored, and
-`terraform.tfvars.example` (placeholder values, safe to commit) is always tracked. See the `naming/` and
+`terraform.tfvars.example` (placeholder values, safe to commit) is always tracked. See the `gitlab/` and
 `python/SECURITY.md` standards for why real values never enter git history in the first place.
+
+A root module commits `.terraform.lock.hcl`, so every contributor and the CI runner resolve the same provider
+versions rather than each re-resolving the constraint. A reusable module doesn't, since its lock file records
+the versions that happened to suit the module's own test run and has no authority over a consumer, whose root
+module does the resolving. Review a lock file diff on its own; a provider hash change buried in a feature
+branch is how an unintended upgrade ships.
+
+The generated `.terraform/` directory is never committed, in either case.
