@@ -1,6 +1,6 @@
 ---
 name: terraform-standards
-description: House Terraform/OpenTofu conventions covering file layout (00-providers/10-backend/.../90-outputs numbering), code style, module design, state security, and CI testing gates. Use when writing, reviewing, or reorganizing a Terraform root module or reusable module.
+description: House Terraform/OpenTofu conventions covering file layout (00-providers/10-backend/.../90-outputs numbering), code style, module interface (variables, validation, outputs), module design, documentation, state security, and CI testing gates. Use when writing, reviewing, or reorganizing a Terraform root module or reusable module.
 ---
 
 # Terraform Standards
@@ -25,27 +25,62 @@ Flag, and fix if asked to:
   splits to justify the rename.
 - A real value (a real CIDR, account ID, or credential) sitting in a tracked `terraform.tfvars` instead of a
   gitignored one with a committed `terraform.tfvars.example` alongside it.
+- A committed `.terraform.lock.hcl` in a reusable module, or a missing one in a root module.
+
+Unnumbered files (`main.tf`, `variables.tf`) are the community convention, not the house one. Convert them in
+a house stack; leave them alone in a vendored third-party module.
 
 ## Writing or Reviewing Code Style
 
 Read [`../../CODE_STYLE.md`](../../CODE_STYLE.md) and apply it directly: formatting, resource/data source
-naming, required tags, expression style, and provider version pinning.
+naming, required tags, expression style, collection and `for_each` key stability, locals, comments, and
+provider version pinning.
+
+On tag keys specifically, flag a house-defined key that isn't lowercase-hyphen (`Environment` rather than
+`environment`), but never rewrite an externally-defined one. `Name`, `kubernetes.io/*`, `karpenter.sh/*`, and
+anything `aws:`-prefixed keep their exact form; changing them breaks console display, load balancer subnet
+discovery, or the API call itself. Treat any tag key change on a live stack as a plan-review item, not a
+formatting fix, since the old key's cost allocation history doesn't follow the rename.
+
+## Writing or Reviewing a Module's Inputs and Outputs
+
+Read [`../../INTERFACE.md`](../../INTERFACE.md) whenever a `variable` or `output` block is added or changed.
+
+Flag, and fix if asked to:
+
+- A variable missing `description`, `type`, or `nullable`, or typed `any` where an object type would do.
+- A variable description that restates the type ("List of subnet IDs"), gives procedural instructions, or
+  ends with a full stop. Output descriptions follow an "X of Y" pattern, also with no full stop.
+- A validation `error_message` that doesn't start lowercase, doesn't end with a full stop, or describes the
+  implementation rather than the contract.
+- A regex in a `validation` block that disagrees with what the README documents.
+- An output exposing an unsorted list or set, or carrying a secret.
+- A renamed variable, renamed output, changed output shape, or changed default presented as non-breaking.
 
 ## Designing or Reviewing Module Boundaries
 
-Read [`../../MODULE_DESIGN.md`](../../MODULE_DESIGN.md) when a module's scope, inputs/outputs, source
-versioning, or a lifecycle meta-argument (`create_before_destroy`, `prevent_destroy`, `ignore_changes`) is in
-question.
+Read [`../../MODULE_DESIGN.md`](../../MODULE_DESIGN.md) when a module's scope, sourcing and version pinning,
+a lifecycle meta-argument (`create_before_destroy`, `prevent_destroy`, `ignore_changes`), or a resource
+address change is in question. Any resource rename needs a `moved` block; without one, the rename is a
+destroy and re-create.
 
 ## State and Secrets
 
 Read [`../../SECURITY.md`](../../SECURITY.md) when setting up or reviewing a backend, or when a variable or
-output might carry a secret.
+output might carry a secret. A reusable module never declares its own backend.
+
+## Module Documentation
+
+Read [`../../DOCUMENTATION.md`](../../DOCUMENTATION.md) when writing or reviewing a module README or an
+`example/` directory. Check that documented defaults still match the `.tf` defaults, that example input names
+match the schema, and that Behaviour and Limitations sections exist rather than only the generated reference
+tables. Prose follows [`../../../writing/`](../../../writing/README.md).
 
 ## CI Setup
 
 Read [`../../TESTING.md`](../../TESTING.md) for the required pipeline checks (`fmt`, `validate`, `tflint`, a
-security scanner) and the plan-idempotency and no-manual-changes rules.
+security scanner), test depth, the plan-idempotency and no-manual-changes rules, and the pre-merge review
+checklist to run before calling the work done.
 
 ## Reorganizing an Existing Stack
 
