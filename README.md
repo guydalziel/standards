@@ -13,6 +13,7 @@ everything specific to it.
 standards/
 ├── gitlab/          cross-cutting: GitLab group/project naming
 ├── writing/         cross-cutting: Oxford English technical writing standard
+├── spacelift/       domain: Spacelift resource naming conventions
 ├── ansible/         domain: role layout, centralized version config, runtime correctness
 ├── python/          domain: coding, structure, security, testing, plus a scaffold skill
 └── terraform/       domain: file layout, code style, module interface, docs, security, CI
@@ -32,6 +33,7 @@ Code. Symlink whichever ones you want active into your personal skills directory
 ```bash
 ln -s ~/repos/reference/standards/gitlab/skills/gitlab-standards       ~/.claude/skills/gitlab-standards
 ln -s ~/repos/reference/standards/writing/skills/writing-standards     ~/.claude/skills/writing-standards
+ln -s ~/repos/reference/standards/spacelift/skills/spacelift-standards ~/.claude/skills/spacelift-standards
 ln -s ~/repos/reference/standards/ansible/skills/ansible-standards     ~/.claude/skills/ansible-standards
 ln -s ~/repos/reference/standards/python/skills/python-standards       ~/.claude/skills/python-standards
 ln -s ~/repos/reference/standards/terraform/skills/terraform-standards ~/.claude/skills/terraform-standards
