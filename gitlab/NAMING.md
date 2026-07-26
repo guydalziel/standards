@@ -24,6 +24,25 @@ For a Python project, this string is also the package's `project.name` in `pypro
 the GitLab URL, the PyPI/package-registry distribution, and the console-script entry point: no translation
 step between any of them.
 
+## Word Order and Prefixes
+
+Kebab-case and `name` equal to `path` settle the *form* of a name. They say nothing about which words appear
+or in what order, which is where this organization's repositories actually diverged.
+
+Order words from general to specific: provider, then service, then qualifier.
+
+- `aws-vpc-network`, `aws-vpc-lookup`, `aws-security-group` all follow it.
+- `tf-aws-network-vpc` does not, on two counts: it carries a tool prefix, and it reverses `vpc` and
+  `network` relative to every sibling. Sorted alphabetically, it files under `t` rather than beside the
+  other `aws-` repositories it belongs with.
+
+Do not prefix a repository with the tool that reads it. The containing group already says so: a repository
+in `automation/iac/modules` needs no `tf-` or `terraform-` on the front, and the prefix actively hurts, since
+every such repository sorts together under one letter instead of grouping by what it manages.
+
+Keep a compound word hyphenated rather than run together. `aws-vpcinfo` reads as one token and breaks the
+general-to-specific ordering that `aws-vpc-info` preserves.
+
 ## Groups
 
 Same rule. A subgroup that exists purely for organization (`tooling`, `iac`, `reference`) is named that one
@@ -36,6 +55,7 @@ description is free text and doesn't leak into clone URLs, breadcrumbs, tab-comp
 cross-repository references. That is exactly where "Operations Tooling" or "AWS Route53 Manager" belongs
 if it's wanted at all.
 
+The rules for what a description says, and how long it may be, are in [`DESCRIPTIONS.md`](DESCRIPTIONS.md).
 A description always ends with a period, whether it's a full sentence or a noun phrase (`Terraform module
 for an AWS EC2 instance.`). Nothing enforces this any more than it enforces `name` matching `path`, so a mix
 of styles creeps in the same way: some written as a sentence, some as a title fragment. Consistent
