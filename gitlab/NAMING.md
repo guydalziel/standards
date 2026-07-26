@@ -55,6 +55,7 @@ description is free text and doesn't leak into clone URLs, breadcrumbs, tab-comp
 cross-repository references. That is exactly where "Operations Tooling" or "AWS Route53 Manager" belongs
 if it's wanted at all.
 
+The rules for what a description says, and how long it may be, are in [`DESCRIPTIONS.md`](DESCRIPTIONS.md).
 A description always ends with a period, whether it's a full sentence or a noun phrase (`Terraform module
 for an AWS EC2 instance.`). Nothing enforces this any more than it enforces `name` matching `path`, so a mix
 of styles creeps in the same way: some written as a sentence, some as a title fragment. Consistent
