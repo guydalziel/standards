@@ -15,7 +15,7 @@ standards/
 ├── writing/         cross-cutting: Oxford English technical writing standard
 ├── ansible/         domain: role layout, centralized version config, runtime correctness
 ├── python/          domain: coding, structure, security, testing, plus a scaffold skill
-└── terraform/        domain: file layout convention
+└── terraform/       domain: file layout, code style, module interface, docs, security, CI
 ```
 
 A new cross-cutting concern (e.g. a git-commit-message convention, a code-review checklist) gets its own
