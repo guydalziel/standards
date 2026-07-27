@@ -21,7 +21,8 @@ House Terraform/OpenTofu conventions.
 - [`POLICY.md`](POLICY.md): where Rego runs, what each enforcement point can see, and how to add a rule.
 - [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml): shared CI for a module repository.
 - [`ci/module-docs.gitlab-ci.yml`](ci/module-docs.gitlab-ci.yml): the documentation gates on their own, for a
-  module not yet on the shared pipeline. Tests for the README checker live in [`ci/test/`](ci/test/).
+  module not yet on the shared pipeline. Tests for the README checker and the Rego policy set live in
+  [`ci/test/`](ci/test/).
 - [`TESTING.md`](TESTING.md): required CI checks, test depth, plan idempotency, the no-manual-changes rule,
   and the pre-merge review checklist.
 - [`skills/terraform-standards/`](skills/terraform-standards/): a Claude Code skill that applies these when

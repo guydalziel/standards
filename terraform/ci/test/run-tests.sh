@@ -111,6 +111,26 @@ else
 	printf 'ok   terraform-docs pinned at %s in the gate, bootstrap, and hook\n' "$ci_pin"
 fi
 
+# The source policy exists twice: as terraform/policy/module.rego, which is what
+# anyone reads and what run-policy-tests.sh exercises, and inline in the conftest
+# job, which is what actually runs against a module. Only the second one gates a
+# merge request, so a rule added to the first and forgotten in the second is a
+# rule that does not exist.
+inline="$work/inline-module.rego"
+awk "/cat > .policy\/module.rego <<'REGO'/{f = 1; next} f && /^      REGO\$/{exit} f" \
+	"$here/../module.gitlab-ci.yml" | sed 's/^      //' > "$inline"
+
+if [ ! -s "$inline" ]; then
+	printf 'FAIL extracted an empty policy from ci/module.gitlab-ci.yml\n'
+	failures=$((failures + 1))
+elif ! diff -q "$here/../../policy/module.rego" "$inline" >/dev/null; then
+	printf 'FAIL policy/module.rego and the conftest job copy have drifted:\n'
+	diff "$here/../../policy/module.rego" "$inline" | sed 's/^/     /'
+	failures=$((failures + 1))
+else
+	printf 'ok   the conftest job policy matches policy/module.rego\n'
+fi
+
 if [ "$failures" -ne 0 ]; then
 	printf '\n%s case(s) failed\n' "$failures"
 	exit 1

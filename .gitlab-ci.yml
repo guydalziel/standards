@@ -49,5 +49,21 @@ terraform_docs_tooling:
     - changes:
         - terraform/ci/**/*
         - terraform/docs/**/*
+        - terraform/policy/**/*
   script:
     - sh terraform/ci/test/run-tests.sh
+
+# POLICY.md: a rule that fires on a broken fixture but stays silent on a clean
+# one is proven; one that merely produces no output has proven nothing. These
+# cases assert both directions against terraform/policy/module.rego.
+terraform_policy:
+  stage: validate
+  image:
+    name: openpolicyagent/conftest:v0.56.0
+    entrypoint: [""]
+  rules:
+    - changes:
+        - terraform/policy/**/*
+        - terraform/ci/test/**/*
+  script:
+    - sh terraform/ci/test/run-policy-tests.sh
