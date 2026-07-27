@@ -172,6 +172,33 @@ conftest:
       	msg := "module declares a provider block; reusable modules take providers from the caller"
       }
 
+      # terraform/MODULE_DESIGN.md: provider configuration reaches a module through the
+      # provider, not through its variables. A region or account input is a second
+      # source of truth that can disagree with the provider actually in use, and a
+      # credential input cannot work anywhere credentials come from a role.
+      provider_config_variables := {
+      	"region", "profile", "account_id", "access_key", "secret_key",
+      	"aws_region", "aws_profile", "aws", "provider",
+      }
+
+      deny contains msg if {
+      	some name, _ in input.variable
+      	provider_config_variables[name]
+      	msg := sprintf("variable %q is provider configuration; take it from the provider, not the caller", [name])
+      }
+
+      # The same thing bundled into an object under some other name. Matching the
+      # declared attributes catches what the name check cannot, which is how
+      # aws-api-gateway-rest shipped an "aws" object of account_id and region.
+      deny contains msg if {
+      	some name, body in input.variable
+      	not provider_config_variables[name]
+      	is_string(body.type)
+      	regex.match(`(^|[^0-9A-Za-z_])account_id\s*=`, body.type)
+      	regex.match(`(^|[^0-9A-Za-z_])region\s*=`, body.type)
+      	msg := sprintf("variable %q declares account_id and region; that is provider configuration, not a module input", [name])
+      }
+
       # terraform/CODE_STYLE.md: a resource carrying tags names itself with Name. Many
       # AWS resource types have no other human-readable label, and the key belongs to
       # AWS, so it keeps that exact capitalisation.
