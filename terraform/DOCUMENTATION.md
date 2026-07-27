@@ -84,6 +84,37 @@ ones by forking its config. A module already on [`ci/module.gitlab-ci.yml`](ci/m
 both. A module not yet on the shared pipeline includes the documentation file directly, which gates the
 README without also turning on the linter, the scanner, and the policy set.
 
+## The Pre-Commit Hook
+
+Regenerating by hand works, and the gate catches you when you forget. The hook in
+[`docs/pre-commit`](docs/pre-commit) removes the forgetting: it regenerates the block as part of the commit,
+so an HCL change and its documentation reach GitLab together instead of costing a failed pipeline and a
+second push. [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) installs it. A clone already on
+the standard adopts it with a copy:
+
+```console
+$ cp terraform/docs/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+```
+
+The hook is a convenience and not a control, and the difference matters. Hooks live in `.git/hooks`, which no
+clone carries and no push transmits, and `git commit --no-verify` skips the ones that are there. The
+`terraform_docs` job is what actually holds the line. Installing the hook widely is not a reason to relax the
+gate.
+
+Two behaviours are worth knowing about:
+
+- It generates from the staged content rather than the working tree, because the commit is what reaches CI.
+  An unstaged edit to a variable stays out of the block.
+- It writes and stages `README.md` only where the working copy still matches the staged one. Where the README
+  carries unstaged edits of its own, overwriting it would discard work nobody offered, so the hook stops and
+  asks you to stage or stash first.
+
+The hook runs the same pinned image as the gate, and falls back to a native `terraform-docs` only where its
+version matches that pin. Where neither is available it says so and lets the commit through, leaving the gate
+to catch a stale block. Generated output changes between releases, so a hook on one version and a gate on
+another disagree with no way to satisfy both. [`ci/test/run-tests.sh`](ci/test/run-tests.sh) asserts that the
+gate, the bootstrap script, and the hook all pin the same version.
+
 ## Opening
 
 Open with a plain-language statement of what the module does. Say whether it looks resources up or creates

@@ -10,6 +10,7 @@
 #   - sets the README H1 to the module directory name
 #   - inserts the BEGIN_TF_DOCS/END_TF_DOCS marker pair after Usage
 #   - adds the documentation CI include where the module has no pipeline
+#   - installs the pre-commit hook that keeps the block current locally
 #   - regenerates the block with terraform-docs
 #
 # It then reports which hand-written sections are still missing. Usage,
@@ -134,12 +135,47 @@ YAML
 	say ".gitlab-ci.yml created with the documentation gates"
 fi
 
+# The hook regenerates the block at commit time, so a variable change and its
+# documentation reach GitLab together. It is a convenience only. Hooks live
+# outside the repository and --no-verify skips them, so the CI gate above stays
+# the thing that enforces this.
+hook_src="$here/pre-commit"
+if ! git_dir=$(git -C "$target" rev-parse --absolute-git-dir 2>/dev/null); then
+	say "not a git repository; skipping the pre-commit hook"
+elif [ ! -f "$hook_src" ]; then
+	say "cannot find $hook_src; skipping the pre-commit hook"
+else
+	hook_dst="$git_dir/hooks/pre-commit"
+	if [ -f "$hook_dst" ] && cmp -s "$hook_src" "$hook_dst"; then
+		say "pre-commit hook already installed"
+	elif [ -f "$hook_dst" ] && ! grep -q 'BEGIN_TF_DOCS' "$hook_dst"; then
+		say "a different pre-commit hook is installed; left alone, merge $hook_src in by hand"
+	else
+		mkdir -p "$git_dir/hooks"
+		cp "$hook_src" "$hook_dst"
+		chmod +x "$hook_dst"
+		say "pre-commit hook installed"
+	fi
+fi
+
+# A native binary is used only on the pinned version. Generated output changes
+# between terraform-docs releases, so bootstrapping with another one produces a
+# block the CI gate immediately rejects.
+native_version=""
 if command -v terraform-docs >/dev/null 2>&1; then
+	native_version=$(terraform-docs --version 2>/dev/null | awk '{print $3}')
+fi
+
+if [ "$native_version" = "v${TERRAFORM_DOCS_IMAGE##*:}" ]; then
 	terraform-docs "$target" >/dev/null
 elif command -v podman >/dev/null 2>&1; then
 	podman run --rm -v "$target:/module:z" -w /module "$TERRAFORM_DOCS_IMAGE" . >/dev/null
 elif command -v docker >/dev/null 2>&1; then
 	docker run --rm -v "$target:/module:z" -w /module "$TERRAFORM_DOCS_IMAGE" . >/dev/null
+elif [ -n "$native_version" ]; then
+	echo "terraform-docs $native_version is installed, but the standard pins" \
+		"v${TERRAFORM_DOCS_IMAGE##*:}, and neither podman nor docker is available" >&2
+	exit 1
 else
 	echo "terraform-docs is not installed and neither podman nor docker is available" >&2
 	exit 1

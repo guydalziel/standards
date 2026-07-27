@@ -16,7 +16,8 @@ House Terraform/OpenTofu conventions.
   the `example/` directory convention.
 - [`docs/.terraform-docs.yml`](docs/.terraform-docs.yml): the house `terraform-docs` config, copied verbatim
   into each module repository, alongside
-  [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) for putting a module onto the standard.
+  [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) for putting a module onto the standard and
+  [`docs/pre-commit`](docs/pre-commit), the hook that regenerates the block at commit time.
 - [`POLICY.md`](POLICY.md): where Rego runs, what each enforcement point can see, and how to add a rule.
 - [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml): shared CI for a module repository.
 - [`ci/module-docs.gitlab-ci.yml`](ci/module-docs.gitlab-ci.yml): the documentation gates on their own, for a
