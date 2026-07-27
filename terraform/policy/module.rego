@@ -78,4 +78,29 @@ deny contains msg if {
 	msg := "module declares a provider block; reusable modules take providers from the caller"
 }
 
+# terraform/CODE_STYLE.md: a resource carrying tags names itself with Name. Many
+# AWS resource types have no other human-readable label, and the key belongs to
+# AWS, so it keeps that exact capitalisation.
+deny contains msg if {
+	some type, labels in input.resource
+	some label, body in labels
+	has_key(body, "tags")
+	not names_itself(body.tags)
+	msg := sprintf("resource %q %q declares tags without a Name key", [type, label])
+}
+
+# tags reaches this policy in one of two shapes. A literal map parses to an
+# object; anything written as a call, such as merge(), arrives as the raw
+# interpolation string. A rule written for one shape passes the other silently,
+# which is the failing-open case POLICY.md warns about.
+names_itself(tags) if {
+	is_object(tags)
+	has_key(tags, "Name")
+}
+
+names_itself(tags) if {
+	is_string(tags)
+	regex.match(`(^|[^0-9A-Za-z_])Name\s*=`, tags)
+}
+
 has_key(o, k) if _ = o[k]

@@ -52,6 +52,24 @@ reliably.
 - A module merges its standard tags in one place and doesn't silently overwrite a caller's tag unless it owns
   that key by policy. Document which keys the module sets.
 
+### `Name`
+
+Every resource that supports tags sets `Name`, including the resource types that already carry a native
+`name`, `family`, or `stage_name` argument.
+
+Setting it only where AWS provides no other label is the more economical rule, and it is the one this estate
+followed by habit before the rule was written down. It was dropped for two reasons. Enforcement is the first:
+a rule that exempts resource types needs a list of them, and that list has to track every provider release
+that adds tag support to a type. "Declares tags, therefore declares `Name`" needs no list and is checked by
+`policy/module.rego`. The second is that a native `name` and a `Name` tag are not interchangeable to
+everything downstream. A tag is what cost allocation, Resource Groups, tag-based IAM conditions, and most
+third-party tooling can actually see; a resource argument is not.
+
+The duplication this produces on a resource such as `aws_lb` is the accepted cost.
+
+`Name` describes the resource, not the module that made it. Where a module creates several resources, each
+gets its own value rather than all sharing the module's name: `web-alb`, `web-alb-https`, `web-alb-tg-8080`.
+
 Changing an existing tag key is a remove-and-add, not a rename. Before applying one to live infrastructure,
 check whether the old key is activated as a cost allocation tag (the history under it doesn't migrate) or
 referenced in an IAM or SCP condition such as `aws:ResourceTag/Environment` (which stops matching). See
