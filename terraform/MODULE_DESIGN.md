@@ -28,6 +28,45 @@ inputs and outputs at that boundary are declared and changed.
 - Use a local relative source (`../`) in the module's own `example/` directory, so CI validates the working
   tree rather than the last published tag. See [`DOCUMENTATION.md`](DOCUMENTATION.md).
 
+## Provider Configuration
+
+A module receives its provider from the caller and configures nothing itself. That means no `provider`
+block, and equally no variable standing in for one: not `region`, not `profile`, not `account_id`, and never
+a credential.
+
+A region input cannot move anything. Only the provider decides where a resource is created, so a caller
+passing `region = "us-east-1"` against a provider pointing at `eu-west-2` gets resources in eu-west-2 and
+computed strings claiming us-east-1. The variable is a second source of truth that silently disagrees with
+the real one, and the failure surfaces at runtime rather than at plan. `aws-api-gateway-rest` built Lambda
+ARNs this way and could point a working API at a function in a region it was never deployed to.
+
+Where a module needs these values, it reads them from the provider it was given, which cannot disagree:
+
+```hcl
+data "aws_region" "current" {}
+data "aws_caller_identity" "current" {}
+```
+
+A module that genuinely spans regions takes a second provider through `configuration_aliases`, which is the
+mechanism a region string cannot participate in:
+
+```hcl
+terraform {
+  required_providers {
+    aws = {
+      source                = "hashicorp/aws"
+      configuration_aliases = [aws.us_east_1]
+    }
+  }
+}
+```
+
+`profile` deserves its own note. A named profile exists only on one person's machine, so a module taking one
+cannot run in CI and specifically cannot run in Spacelift, where credentials come from a cloud integration
+assuming a role. Credentials never belong in a module's interface.
+
+`policy/module.rego` denies both the `provider` block and a variable named after provider configuration.
+
 ## Version Constraints
 
 - Keep provider and module constraints as narrow as practical without blocking an ordinary patch upgrade.

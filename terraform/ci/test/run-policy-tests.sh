@@ -72,6 +72,9 @@ run tagged-merge-call.tf clean
 run untagged.tf clean
 run no-name-literal-map.tf denied 'declares tags without a Name key'
 run no-name-merge-call.tf denied 'declares tags without a Name key'
+run provider-config-from-data.tf clean
+run provider-config-variable.tf denied 'is provider configuration'
+run provider-config-bundled.tf denied 'declares account_id and region'
 
 if [ "$failures" -ne 0 ]; then
 	printf '\n%s case(s) failed\n' "$failures"
