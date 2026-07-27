@@ -14,6 +14,8 @@ House Terraform/OpenTofu conventions.
   defaults.
 - [`DOCUMENTATION.md`](DOCUMENTATION.md): module README structure, the generated `terraform-docs` block, and
   the `example/` directory convention.
+- [`gitignore/`](gitignore/): the canonical `.gitignore` for a reusable module and for a root module, copied
+  verbatim into each repository.
 - [`docs/.terraform-docs.yml`](docs/.terraform-docs.yml): the house `terraform-docs` config, copied verbatim
   into each module repository, alongside
   [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) for putting a module onto the standard and
