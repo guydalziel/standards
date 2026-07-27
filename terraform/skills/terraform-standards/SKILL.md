@@ -72,9 +72,26 @@ output might carry a secret. A reusable module never declares its own backend.
 ## Module Documentation
 
 Read [`../../DOCUMENTATION.md`](../../DOCUMENTATION.md) when writing or reviewing a module README or an
-`example/` directory. Check that documented defaults still match the `.tf` defaults, that example input names
-match the schema, and that Behaviour and Limitations sections exist rather than only the generated reference
-tables. Prose follows [`../../../writing/`](../../../writing/README.md).
+`example/` directory. Requirements through Outputs are generated from the HCL by `terraform-docs` and sit
+inside the `<!-- BEGIN_TF_DOCS -->` markers. Every other section is hand-written. Prose follows
+[`../../../writing/`](../../../writing/README.md).
+
+Flag, and fix if asked to:
+
+- An edit inside the markers. Change the `variable` or `output` description in the HCL and regenerate. The
+  next regeneration discards the edit anyway.
+- A hand-maintained Inputs, Outputs, Requirements, Providers, Resources, or Data Sources table outside the
+  markers. It is a second copy of a generated table and will drift from the code.
+- A `.terraform-docs.yml` differing from [`../../docs/.terraform-docs.yml`](../../docs/.terraform-docs.yml).
+  The config is the standard, so a local edit forks the format rather than adopting it.
+- An H1 spelling the module differently from the repository, such as `# Security Group` for
+  `aws-security-group`. A consumer arriving from a `source` argument matches on the repository spelling.
+- A missing Behaviour or Limitations section, or one filled with boilerplate true of every module.
+- A change to a variable or output without the regenerated block in the same commit.
+
+To put an existing module onto the standard, run
+[`../../docs/bootstrap-module-docs.sh`](../../docs/bootstrap-module-docs.sh) against the module root. It does
+the mechanical conversion and then reports which hand-written sections are still missing.
 
 ## CI Setup
 

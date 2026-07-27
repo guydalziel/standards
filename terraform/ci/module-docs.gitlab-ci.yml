@@ -1,0 +1,144 @@
+# Documentation gates for a reusable Terraform/OpenTofu module.
+#
+# Included by terraform/ci/module.gitlab-ci.yml, so a module already on the
+# shared pipeline gets these two jobs and needs no change. A module not yet on
+# the shared pipeline includes this file directly:
+#
+#   include:
+#     - project: dalziel-engineering/reference/standards
+#       ref: main
+#       file: terraform/ci/module-docs.gitlab-ci.yml
+#
+# That form gates the README without also enabling tflint, Trivy, and the Rego
+# policy set, which a module adopts separately.
+#
+# Implements the generation and section-order rules in terraform/DOCUMENTATION.md.
+
+stages:
+  - lint
+
+variables:
+  TERRAFORM_DOCS_IMAGE: "quay.io/terraform-docs/terraform-docs:0.20.0"
+  README_CHECK_IMAGE: "alpine:3.21"
+
+.docs_rules:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+
+# terraform/DOCUMENTATION.md: the reference sections of a module README are
+# generated from the HCL. --output-check regenerates them in memory and fails
+# when the committed README differs, so a variable added without a doc refresh
+# blocks the merge request instead of reaching a consumer.
+terraform_docs:
+  extends: .docs_rules
+  stage: lint
+  image:
+    name: $TERRAFORM_DOCS_IMAGE
+    entrypoint: [""]
+  script:
+    - terraform-docs --output-check .
+
+# Generation covers Requirements through Outputs. Nothing generates Usage,
+# Behaviour, Limitations, or Examples, and those are the sections that make a
+# README worth reading. This job checks the whole section order, so a module
+# can neither drop a hand-written section nor reorder the generated ones by
+# forking its .terraform-docs.yml.
+#
+# The script is tested in terraform/ci/test/, which extracts it from this file
+# rather than keeping a second copy.
+readme_sections:
+  extends: .docs_rules
+  stage: lint
+  image:
+    name: $README_CHECK_IMAGE
+    entrypoint: [""]
+  script:
+    - |
+      cat > check-readme.sh <<'SH'
+      #!/bin/sh
+      # Checks README.md against the section order in terraform/DOCUMENTATION.md.
+      # A "?" prefix marks a section that is required only where an input or
+      # output is too complex for one table row.
+      set -eu
+
+      readme=README.md
+      status=0
+
+      fail() {
+      	echo "README.md: $1"
+      	status=1
+      }
+
+      if [ ! -f "$readme" ]; then
+      	echo "README.md: file is missing"
+      	exit 1
+      fi
+
+      # The H1 is the module name as the repository spells it. A consumer
+      # arriving from a source argument matches on that string.
+      h1=$(head -n 1 "$readme")
+      if [ "$h1" != "# $CI_PROJECT_NAME" ]; then
+      	fail "H1 is '$h1'; expected '# $CI_PROJECT_NAME'"
+      fi
+
+      # A purpose statement sits between the H1 and the first section.
+      if [ "$(awk 'NR > 1 && /^## / {exit} NR > 1 && NF {found = 1} END {print found + 0}' "$readme")" -eq 0 ]; then
+      	fail "no purpose statement between the H1 and the first section"
+      fi
+
+      begin=$(grep -c '^<!-- BEGIN_TF_DOCS -->$' "$readme" || true)
+      end=$(grep -c '^<!-- END_TF_DOCS -->$' "$readme" || true)
+      if [ "$begin" -ne 1 ] || [ "$end" -ne 1 ]; then
+      	fail "expected one BEGIN_TF_DOCS/END_TF_DOCS marker pair, found $begin/$end"
+      fi
+
+      sections="Usage,Requirements,Providers,Modules,Resources,Data Sources,Inputs,Outputs,?Input Detail,?Output Detail,Behaviour,Limitations,Examples"
+
+      # Reports the first section that breaks the order and stops. Continuing
+      # past it just restates the same fault against every heading that follows.
+      if ! awk -v spec="$sections" '
+      	/^## / {
+      		heading = substr($0, 4)
+      		sub(/[ \t]+$/, "", heading)
+      		actual[++count] = heading
+      	}
+      	END {
+      		total = split(spec, expected, ",")
+      		cursor = 1
+      		for (k = 1; k <= count; k++) {
+      			if (cursor > total) {
+      				printf "README.md: unexpected section after ## %s: ## %s\n", actual[k - 1], actual[k]
+      				exit 1
+      			}
+      			while (cursor <= total) {
+      				name = expected[cursor]
+      				optional = (substr(name, 1, 1) == "?")
+      				if (optional) name = substr(name, 2)
+      				if (name == actual[k]) break
+      				if (!optional) {
+      					printf "README.md: expected ## %s, found ## %s\n", name, actual[k]
+      					exit 1
+      				}
+      				cursor++
+      			}
+      			if (cursor > total) {
+      				printf "README.md: unexpected section after ## %s: ## %s\n", actual[k - 1], actual[k]
+      				exit 1
+      			}
+      			cursor++
+      		}
+      		for (; cursor <= total; cursor++) {
+      			if (substr(expected[cursor], 1, 1) == "?") continue
+      			printf "README.md: missing section: ## %s\n", expected[cursor]
+      			exit 1
+      		}
+      	}
+      ' "$readme"; then
+      	status=1
+      fi
+
+      exit $status
+      SH
+    - sh check-readme.sh

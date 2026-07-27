@@ -13,6 +13,10 @@ Every stack's CI pipeline runs, on every commit:
   overly permissive security group rule, before they reach `apply`. `tfsec` covered the same ground but was
   folded into Trivy in 2023 and is no longer developed as a standalone tool.
 
+A reusable module runs two further checks, covered in [`DOCUMENTATION.md`](DOCUMENTATION.md):
+`terraform-docs --output-check`, which fails on a generated README block that no longer matches the HCL, and
+a section-order check over the README. A root module carries no generated block and needs neither.
+
 Run `fmt` and `validate` locally before opening a review rather than waiting for the pipeline to report what
 a two-second command would have. Where `validate` can't run locally because providers can't be downloaded,
 say so in the merge request instead of leaving the gap unexplained.
@@ -51,7 +55,7 @@ Before Terraform work counts as complete:
 - Variable and output descriptions follow [`INTERFACE.md`](INTERFACE.md).
 - Validation messages start lowercase and end with a full stop, and each regex matches what the README claims.
 - Public outputs are stable, sorted where order is exposed, and carry no secrets.
-- README defaults match the `.tf` defaults, and README output examples match the actual output shape.
+- The generated README block is current, and hand-written output examples match the actual output shape.
 - Example input names match the module schema exactly.
 - Lookup assumptions, ordering guarantees, and limitations are documented.
 - No `.terraform/` directory, state file, or crash log is committed.
