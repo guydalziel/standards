@@ -76,3 +76,24 @@ module does the resolving. Review a lock file diff on its own; a provider hash c
 branch is how an unintended upgrade ships.
 
 The generated `.terraform/` directory is never committed, in either case.
+
+## `.gitignore`
+
+Two canonical files, copied verbatim rather than written per repository:
+[`gitignore/module.gitignore`](gitignore/module.gitignore) for a reusable module and
+[`gitignore/root.gitignore`](gitignore/root.gitignore) for a root module. They differ by one entry, the lock
+file, for the reason above.
+
+```console
+$ cp terraform/gitignore/module.gitignore ~/src/aws-security-group/.gitignore
+```
+
+Neither file names an example or test directory. Git matches a pattern containing no slash at every depth, so
+`terraform.tfvars` covers `example/terraform.tfvars` too, and a module that adds a directory later needs no
+edit. A repository-specific entry is the exception, not the pattern to follow: `.trivyignore` in
+`aws-application-load-balancer` earns its place by carrying a documented rule suppression, whereas an entry
+covering someone's local scratch directory belongs in `~/.config/git/ignore`, not in a repository every
+consumer reads.
+
+Ignoring a file does not untrack one already committed. Where a repository has a lock file in its history,
+`git rm --cached .terraform.lock.hcl` removes it from the index while leaving the local copy in place.
