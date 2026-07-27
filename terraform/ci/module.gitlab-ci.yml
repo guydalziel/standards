@@ -8,7 +8,13 @@
 #       file: terraform/ci/module.gitlab-ci.yml
 #
 # Implements the required checks in terraform/TESTING.md: formatting,
-# validation, a linter, a security scanner, and the house policy set.
+# validation, a linter, a security scanner, the documentation gates, and the
+# house policy set.
+
+# The documentation gates live in their own file so a module can adopt them
+# without the rest of this pipeline. See terraform/ci/module-docs.gitlab-ci.yml.
+include:
+  - local: terraform/ci/module-docs.gitlab-ci.yml
 
 workflow:
   rules:
