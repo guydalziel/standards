@@ -91,7 +91,11 @@ Flag, and fix if asked to:
 
 To put an existing module onto the standard, run
 [`../../docs/bootstrap-module-docs.sh`](../../docs/bootstrap-module-docs.sh) against the module root. It does
-the mechanical conversion and then reports which hand-written sections are still missing.
+the mechanical conversion and then reports which hand-written sections are still missing. It also installs
+[`../../docs/pre-commit`](../../docs/pre-commit), which regenerates the block at commit time so an HCL change
+and its documentation land together. Treat that hook as a convenience rather than a control: hooks live
+outside the repository and `--no-verify` skips them, so the `terraform_docs` CI job is still what enforces
+the generated block.
 
 ## CI Setup
 

@@ -87,6 +87,30 @@ run out-of-order.md 1 'expected ## Behaviour, found ## Examples'
 run extra-trailing-section.md 1 'unexpected section after ## Examples: ## Tags'
 run detail-before-outputs.md 1 'expected ## Outputs, found ## Input Detail'
 
+# The terraform-docs version is pinned in three places: the CI gate, the
+# bootstrap script, and the pre-commit hook. Generated output changes between
+# releases, so a hook on one version and a gate on another disagree with no way
+# to satisfy both. Nothing stops the three drifting apart except this check.
+pin() {
+	sed -n "s/.*quay\.io\/terraform-docs\/terraform-docs:\([0-9][0-9.]*\).*/\1/p" "$1" |
+		head -n 1
+}
+
+ci_pin=$(pin "$ci_file")
+bootstrap_pin=$(pin "$here/../../docs/bootstrap-module-docs.sh")
+hook_pin=$(pin "$here/../../docs/pre-commit")
+
+if [ -z "$ci_pin" ]; then
+	printf 'FAIL no terraform-docs image pin found in %s\n' "$ci_file"
+	failures=$((failures + 1))
+elif [ "$bootstrap_pin" != "$ci_pin" ] || [ "$hook_pin" != "$ci_pin" ]; then
+	printf 'FAIL terraform-docs pins disagree: ci=%s bootstrap=%s hook=%s\n' \
+		"$ci_pin" "$bootstrap_pin" "$hook_pin"
+	failures=$((failures + 1))
+else
+	printf 'ok   terraform-docs pinned at %s in the gate, bootstrap, and hook\n' "$ci_pin"
+fi
+
 if [ "$failures" -ne 0 ]; then
 	printf '\n%s case(s) failed\n' "$failures"
 	exit 1

@@ -1,0 +1,97 @@
+#!/bin/sh
+# Regenerates a module README's reference block before the commit lands, so a
+# variable change and its documentation reach GitLab together.
+#
+# Installed into a module's .git/hooks/pre-commit by
+# terraform/docs/bootstrap-module-docs.sh. See terraform/DOCUMENTATION.md.
+#
+# This hook is a convenience, not a control. Git hooks live outside the
+# repository, so a fresh clone has none, and --no-verify skips the ones that
+# are there. The terraform_docs job in terraform/ci/module-docs.gitlab-ci.yml
+# remains the thing that actually enforces the generated block. This only saves
+# the push, fail, regenerate, push again round trip.
+#
+# Two design choices are worth knowing about:
+#
+#   - It generates from the staged content, not the working tree. A commit is
+#     what reaches CI, so an unstaged edit to a variable must not influence the
+#     block being committed.
+#   - It writes README.md and stages it only where the working-tree copy still
+#     matches the staged one. Where the README carries unstaged edits of its
+#     own, overwriting it would destroy work the author never offered, so the
+#     hook stops and asks instead.
+set -eu
+
+# Must match TERRAFORM_DOCS_IMAGE in terraform/ci/module-docs.gitlab-ci.yml.
+# Generated output changes between terraform-docs releases, so a hook on one
+# version and a gate on another can disagree with no way to satisfy both.
+# terraform/ci/test/run-tests.sh asserts the two pins agree.
+TERRAFORM_DOCS_IMAGE=${TERRAFORM_DOCS_IMAGE:-quay.io/terraform-docs/terraform-docs:0.20.0}
+pinned_version=v${TERRAFORM_DOCS_IMAGE##*:}
+
+root=$(git rev-parse --show-toplevel)
+cd "$root"
+
+# Not a module root, or a module not yet on the standard. Either way there is
+# no generated block to keep current.
+ls ./*.tf >/dev/null 2>&1 || exit 0
+[ -f README.md ] || exit 0
+grep -q '^<!-- BEGIN_TF_DOCS -->$' README.md || exit 0
+
+# Nothing staged that the block is derived from. Prose-only commits, and
+# commits touching other files, skip the work entirely.
+if ! git diff --cached --name-only --diff-filter=ACMRD |
+	grep -qE '(^|/)[^/]+\.tf$|(^|/)\.terraform-docs\.yml$'; then
+	exit 0
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir "$work/tree"
+
+# The index, not the working tree: this is the content the commit will carry.
+git checkout-index --all --prefix="$work/tree/"
+[ -f "$work/tree/README.md" ] || exit 0
+cp "$work/tree/README.md" "$work/staged-README.md"
+
+# Prefer a native binary on the pinned version, fall back to the image CI runs.
+# A native binary on any other version is skipped rather than trusted, because
+# its output would fail the gate it is meant to pre-empt.
+native_version=""
+if command -v terraform-docs >/dev/null 2>&1; then
+	native_version=$(terraform-docs --version 2>/dev/null | awk '{print $3}')
+fi
+
+if [ "$native_version" = "$pinned_version" ]; then
+	terraform-docs "$work/tree" >/dev/null
+elif command -v podman >/dev/null 2>&1; then
+	podman run --rm -v "$work/tree:/module:z" -w /module "$TERRAFORM_DOCS_IMAGE" . >/dev/null
+elif command -v docker >/dev/null 2>&1; then
+	docker run --rm -v "$work/tree:/module:z" -w /module "$TERRAFORM_DOCS_IMAGE" . >/dev/null
+else
+	echo "pre-commit: cannot regenerate the README reference block." >&2
+	if [ -n "$native_version" ]; then
+		echo "  terraform-docs $native_version is installed, but the standard pins $pinned_version." >&2
+	else
+		echo "  terraform-docs is not installed and neither podman nor docker is available." >&2
+	fi
+	echo "  Letting the commit through; the terraform_docs CI job still checks it." >&2
+	exit 0
+fi
+
+if cmp -s "$work/tree/README.md" "$work/staged-README.md"; then
+	exit 0
+fi
+
+# The staged block is stale. Update the working copy where doing so is safe.
+if ! git diff --quiet -- README.md; then
+	echo "pre-commit: README.md's generated block is out of date, and README.md" >&2
+	echo "has unstaged changes, so this hook will not overwrite it." >&2
+	echo >&2
+	echo "  Stage or stash your README.md edits, then commit again." >&2
+	exit 1
+fi
+
+cp "$work/tree/README.md" README.md
+git add README.md
+echo "pre-commit: regenerated README.md's reference block and staged it."

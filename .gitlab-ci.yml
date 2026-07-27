@@ -34,3 +34,20 @@ python:
     - cd python
     - hatch run test
     - hatch run ruff check .
+
+# Covers the readme_sections checker that terraform/ci/module-docs.gitlab-ci.yml
+# ships to every module, and the assertion that the terraform-docs version is
+# pinned to the same release in the gate, the bootstrap script, and the
+# pre-commit hook. Runs on alpine because that is the image the checker runs
+# under in a module pipeline, so the awk here is the awk there.
+terraform_docs_tooling:
+  stage: validate
+  image:
+    name: alpine:3.21
+    entrypoint: [""]
+  rules:
+    - changes:
+        - terraform/ci/**/*
+        - terraform/docs/**/*
+  script:
+    - sh terraform/ci/test/run-tests.sh
