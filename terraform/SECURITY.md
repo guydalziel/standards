@@ -7,16 +7,16 @@
 - Keep environment-specific backend values out of reusable modules entirely, and document the backend a root
   module expects in its README.
 - Use an S3 backend with native locking enabled (`use_lockfile = true`) and server-side encryption. Terraform
-  1.10 and the equivalent OpenTofu release added this using S3's own conditional-write support, which replaced
+  1.10 and the equivalent OpenTofu release added this using S3's own conditional-write support. That replaced
   the older pattern of a separate DynamoDB table for locking. A `dynamodb_table` argument in a backend block
   is now a sign the config predates that change and should be migrated. Local state, either way, is a single
   point of loss and gives no protection against concurrent applies corrupting it.
 - Restrict who can read or write state to the roles that genuinely need it. State routinely contains resource
-  attributes that are sensitive even when the corresponding Terraform variable was marked `sensitive = true`,
-  so read access to state is equivalent to read access to those values.
+  attributes that are sensitive, even where the corresponding Terraform variable was marked `sensitive = true`.
+  Read access to state is therefore read access to those values.
 - Keep `.tfstate`, any local state backup files, and `crash.log` out of git. Add them to `.gitignore` even in
-  a repo that always uses a remote backend, as a safety net against a misconfigured or accidentally omitted
-  backend block. A crash log carries the same variable values state does.
+  a repo that always uses a remote backend. That's a safety net against a misconfigured or accidentally
+  omitted backend block. A crash log carries the same variable values state does.
 
 ## Secrets
 
@@ -34,8 +34,8 @@
 ## Secure Defaults
 
 - Default to the closed configuration. A module creates a private resource unless it exists specifically to
-  create a public one, and a caller opts in to exposure rather than out of it.
-- Avoid wildcard IAM actions and resources. Where one is genuinely required, say why in a comment next to it,
-  since the next reviewer will otherwise treat it as an oversight and either remove it or copy it.
+  create a public one. A caller opts in to exposure rather than out of it.
+- Avoid wildcard IAM actions and resources. Where one is genuinely required, say why in a comment next to it.
+  The next reviewer will otherwise treat it as an oversight, and either remove it or copy it.
 - Document security-relevant behaviour and limitations in the module README, per
   [`DOCUMENTATION.md`](DOCUMENTATION.md). A caller can't compensate for a boundary they don't know about.

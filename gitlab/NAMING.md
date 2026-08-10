@@ -10,19 +10,22 @@ kebab-case: lowercase ASCII letters, digits, and hyphens only. No spaces, no cap
 "friendly" name.
 
 - Good: path `py-cli-common`, name `py-cli-common`.
-- Bad (found and fixed in this org): path `aws-route53-manager`, name was `AWS Route53 Manager`; path
-  `tf-aws-network-vpc`, name was `Terraform AWS VPC Network`; path `py-fastapi-k8s-helm`, name was
-  `4C Security Reference Architecture` (a name with no visible relationship to its own path). All three now
-  have name equal to path.
+- Bad, all three found and fixed in this org:
+  - Path `aws-route53-manager`, name was `AWS Route53 Manager`.
+  - Path `tf-aws-network-vpc`, name was `Terraform AWS VPC Network`.
+  - Path `py-fastapi-k8s-helm`, name was `4C Security Reference Architecture`, which has no visible
+    relationship to its own path.
 
-`name` and `path` are independent GitLab fields; nothing enforces the name being kebab-case or matching
-the path, so they drift apart silently the moment someone types a capitalized, spaced title into the
-"Project name" field when creating a repo.
+All three now have name equal to path.
 
-For a Python project, this string is also the package's `project.name` in `pyproject.toml` (see
-[`../python/CODING_STANDARDS.md`](../python/CODING_STANDARDS.md)), so the same string names the git repo,
-the GitLab URL, the PyPI/package-registry distribution, and the console-script entry point: no translation
-step between any of them.
+`name` and `path` are independent GitLab fields. Nothing enforces the name being kebab-case or matching the
+path. They drift apart silently the moment someone types a capitalized, spaced title into the "Project name"
+field.
+
+For a Python project, this string is also the package's `project.name` in `pyproject.toml`. See
+[`../python/CODING_STANDARDS.md`](../python/CODING_STANDARDS.md). One string therefore names the git repo,
+the GitLab URL, the package-registry distribution, and the console-script entry point, with no translation
+step between them.
 
 ## Word Order and Prefixes
 
@@ -36,17 +39,17 @@ Order words from general to specific: provider, then service, then qualifier.
   `network` relative to every sibling. Sorted alphabetically, it files under `t` rather than beside the
   other `aws-` repositories it belongs with.
 
-Do not prefix a repository with the tool that reads it. The containing group already says so: a repository
-in `automation/iac/modules` needs no `tf-` or `terraform-` on the front, and the prefix actively hurts, since
-every such repository sorts together under one letter instead of grouping by what it manages.
+Do not prefix a repository with the tool that reads it. The containing group already says so. A repository in
+`automation/iac/modules` needs no `tf-` or `terraform-` on the front. The prefix actively hurts: every such
+repository sorts together under one letter, instead of grouping by what it manages.
 
 Keep a compound word hyphenated rather than run together. `aws-vpcinfo` reads as one token and breaks the
 general-to-specific ordering that `aws-vpc-info` preserves.
 
 ## Groups
 
-Same rule. A subgroup that exists purely for organization (`tooling`, `iac`, `reference`) is named that one
-path word, not an expanded phrase like "Operations Tooling" or "Infrastructure as Code".
+Same rule. A subgroup that exists purely for organization, such as `tooling`, `iac`, or `reference`, is named
+that one path word. It isn't named an expanded phrase like "Operations Tooling" or "Infrastructure as Code".
 
 ## Human-Readable Labels Go in `description`, Not `name`
 
@@ -56,17 +59,17 @@ cross-repository references. That is exactly where "Operations Tooling" or "AWS 
 if it's wanted at all.
 
 The rules for what a description says, and how long it may be, are in [`DESCRIPTIONS.md`](DESCRIPTIONS.md).
-A description always ends with a period, whether it's a full sentence or a noun phrase (`Terraform module
-for an AWS EC2 instance.`). Nothing enforces this any more than it enforces `name` matching `path`, so a mix
-of styles creeps in the same way: some written as a sentence, some as a title fragment. Consistent
-punctuation is what makes a page listing several groups or projects side by side (GitLab's own group/project
-list view) read as one voice instead of several.
+A description always ends with a full stop, whether it's a full sentence or a noun phrase (`Terraform module
+for an AWS EC2 instance.`). Nothing enforces this any more than it enforces `name` matching `path`. A mix of
+styles creeps in the same way: some written as a sentence, some as a title fragment. Consistent punctuation
+is what makes a page listing several groups or projects side by side read as one voice instead of several.
+GitLab's own group and project list view is that page.
 
 ## Creating a New Group or Project
 
-Set `name` explicitly to the same string as `path` at creation time. Do not accept whatever capitalized,
-spaced text was typed into a "Project name" field and leave it as the display name while GitLab
-auto-slugifies a different string into `path`.
+Set `name` explicitly to the same string as `path` at creation time. Don't accept whatever capitalized,
+spaced text was typed into the "Project name" field. GitLab otherwise auto-slugifies a different string into
+`path`, leaving the two to disagree.
 
 ## Fixing an Existing Group or Project
 

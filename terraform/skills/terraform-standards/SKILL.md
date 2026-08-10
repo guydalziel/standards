@@ -1,6 +1,6 @@
 ---
 name: terraform-standards
-description: House Terraform/OpenTofu conventions covering file layout (00-providers/10-backend/.../90-outputs numbering), code style, module interface (variables, validation, outputs), module design, documentation, state security, and CI testing gates. Use when writing, reviewing, or reorganizing a Terraform root module or reusable module.
+description: 'Use when writing, reviewing, or reorganizing Terraform or OpenTofu code: any .tf or .tfvars file, a root module or reusable module, provider and backend blocks, variable validation, outputs, module interfaces, state security, or a plan/apply CI gate.'
 ---
 
 # Terraform Standards
@@ -11,7 +11,7 @@ Applies to any Terraform or OpenTofu root module or reusable module.
 
 ## Reviewing or Writing a Stack's Files
 
-Read [`../../FILE_LAYOUT.md`](../../FILE_LAYOUT.md), then check or place each file against the table there:
+Read [`../../FILE_LAYOUT.md`](../../FILE_LAYOUT.md). Check or place each file against the table there:
 `00-providers.tf`, optionally `10-backend.tf`, `20-variables.tf`, optionally `30-locals.tf` and `40-data.tf`,
 `70-main.tf` (or an earned `71-`/`72-` split), optionally `90-outputs.tf`.
 
@@ -23,8 +23,8 @@ Flag, and fix if asked to:
   single module call. Fold it into `70-main.tf` or an earned split.
 - A `70-main.tf` renamed to something domain-specific (e.g. `70-network.tf`) when the stack has no `71-`/`72-`
   splits to justify the rename.
-- A real value (a real CIDR, account ID, or credential) sitting in a tracked `terraform.tfvars` instead of a
-  gitignored one with a committed `terraform.tfvars.example` alongside it.
+- A real CIDR, account ID, or credential sitting in a tracked `terraform.tfvars`. It belongs in a gitignored
+  one, with a committed `terraform.tfvars.example` alongside it.
 - A committed `.terraform.lock.hcl` in a reusable module, or a missing one in a root module.
 
 Unnumbered files (`main.tf`, `variables.tf`) are the community convention, not the house one. Convert them in
@@ -40,7 +40,7 @@ On tag keys specifically, flag a house-defined key that isn't lowercase-hyphen (
 `environment`), but never rewrite an externally-defined one. `Name`, `kubernetes.io/*`, `karpenter.sh/*`, and
 anything `aws:`-prefixed keep their exact form; changing them breaks console display, load balancer subnet
 discovery, or the API call itself. Treat any tag key change on a live stack as a plan-review item, not a
-formatting fix, since the old key's cost allocation history doesn't follow the rename.
+formatting fix. The old key's cost allocation history doesn't follow the rename.
 
 ## Writing or Reviewing a Module's Inputs and Outputs
 
@@ -93,21 +93,24 @@ To put an existing module onto the standard, run
 [`../../docs/bootstrap-module-docs.sh`](../../docs/bootstrap-module-docs.sh) against the module root. It does
 the mechanical conversion and then reports which hand-written sections are still missing. It also installs
 [`../../docs/pre-commit`](../../docs/pre-commit), which regenerates the block at commit time so an HCL change
-and its documentation land together. Treat that hook as a convenience rather than a control: hooks live
+and its documentation land together. Treat that hook as a convenience rather than a control. Hooks live
 outside the repository and `--no-verify` skips them, so the `terraform_docs` CI job is still what enforces
 the generated block.
 
 ## CI Setup
 
-Read [`../../TESTING.md`](../../TESTING.md) for the required pipeline checks (`fmt`, `validate`, `tflint`, a
-security scanner), test depth, the plan-idempotency and no-manual-changes rules, and the pre-merge review
-checklist to run before calling the work done.
+Read [`../../TESTING.md`](../../TESTING.md). It covers four things:
+
+- The required pipeline checks: `fmt`, `validate`, `tflint`, and a security scanner.
+- Test depth.
+- The plan-idempotency and no-manual-changes rules.
+- The pre-merge review checklist to run before calling the work done.
 
 ## Reorganizing an Existing Stack
 
 1. Read `FILE_LAYOUT.md`'s table and decide the target file for each existing block.
-2. Move blocks with `git mv` where the whole file maps 1:1 to a new name (a pure rename); use targeted edits
-   where a file needs to split or merge into an existing one.
-3. Run `tofu fmt -check` and, network access permitting, `tofu validate` after every move. A layout change
+2. Move blocks with `git mv` where the whole file maps 1:1 to a new name, which is a pure rename.
+3. Use targeted edits where a file needs to split, or merge into an existing one.
+4. Run `tofu fmt -check` and, network access permitting, `tofu validate` after every move. A layout change
    should never alter behaviour, so both should report no drift beyond the file boundaries themselves.
-4. Commit the reorganization on its own, separate from any behavioural change in the same stack.
+5. Commit the reorganization on its own, separate from any behavioural change in the same stack.

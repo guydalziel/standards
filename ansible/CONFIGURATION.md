@@ -39,16 +39,16 @@ version that isn't a concrete value isn't managing anything.
 
 1. Every concrete version (a package version, a container image tag, a manifest URL's release tag) is a key
    in `group_vars/all/versions.yml`. Never a literal inside a role's `defaults/main.yml` or a play's `vars:`.
-2. A role's own `defaults/main.yml` may still define role-specific *structure* around a version (a templated
-   URL, a derived path), just not the version string itself. The version comes from a variable.
-3. No unpinned `latest`. If a role genuinely needs "whatever the OS repo currently has" (see
-   `k8s_node_prep_k8s_version`'s use as a `pkgs.k8s.io` repo path component, which tracks a minor line rather
-   than a single release), that's a deliberate choice: write the variable's comment saying so, don't let it
-   read like an oversight.
-4. `group_vars/all/` is the target because it loads automatically for every host in every play: no
-   `vars_files:` include to remember, no risk of a new role's tasks running before its version var is in
-   scope. It sits above role `defaults/` in Ansible's variable precedence, so a role default is always safely
-   overridden by the central file without the role needing to know that file exists.
+2. A role's own `defaults/main.yml` may still define role-specific *structure* around a version. A templated
+   URL or a derived path qualifies. The version string itself doesn't.
+3. No unpinned `latest`. Where a role genuinely needs "whatever the OS repo currently has", that's a
+   deliberate choice. Write the variable's comment saying so, rather than letting it read like an oversight.
+   `k8s_node_prep_k8s_version` is the house case: it's a `pkgs.k8s.io` repo path component, tracking a minor
+   line rather than a single release.
+4. `group_vars/all/` is the target because it loads automatically for every host in every play. There's no
+   `vars_files:` include to remember. There's no risk of a new role's tasks running before its version var
+   is in scope. It also sits above role `defaults/` in Ansible's variable precedence. A role default is
+   therefore overridden by the central file, without the role needing to know that file exists.
 
 ## Before / After
 
@@ -73,9 +73,9 @@ cni_calico_rollout_timeout: 300   # not a version, a role-local timeout tunable 
 ```
 
 Note what *doesn't* move: `cni_calico_rollout_timeout`, `kubeadm_init_api_wait_timeout`,
-`kfirewall_node_port_range`. These are role-local operational tuning, not "which release are we on." Only
-version/release identifiers belong in the central file; moving every tunable there would defeat the point,
-which is making versions specifically easy to find and bump together.
+`kfirewall_node_port_range`. These are role-local operational tuning, not "which release are we on". Only
+version and release identifiers belong in the central file. Moving every tunable there would defeat the
+point, which is making versions specifically easy to find and bump together.
 
 ## Quick Reference
 

@@ -23,26 +23,35 @@ it is an unresolved variable. Only the plan knows.
 ## Source Policy
 
 [`policy/module.rego`](policy/module.rego) encodes the module contract rules from
-[`INTERFACE.md`](INTERFACE.md) and [`CODE_STYLE.md`](CODE_STYLE.md): every variable declares a description, a
-type, and `nullable`; no variable is typed `any`; every output is described; no description ends in a full
-stop; provider constraints are pessimistic; `required_version` is set; a reusable module declares no provider
-block.
+[`INTERFACE.md`](INTERFACE.md) and [`CODE_STYLE.md`](CODE_STYLE.md). It asserts that:
+
+- Every variable declares a description, a type, and `nullable`.
+- No variable is typed `any`.
+- Every output is described.
+- No description ends in a full stop.
+- Provider constraints are pessimistic.
+- `required_version` is set.
+- A reusable module declares no provider block.
 
 It runs from [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml), which every module repository includes.
 
 ## Plan Policy
 
-The `aws-plan-baseline` policy in Spacelift covers what only a plan can show: static IAM access keys, public
-admin-port ingress, S3 public access misconfiguration, missing mandatory tags on resources about to be
-created, and destructive deletes in production without a `breakglass` label.
+The `aws-plan-baseline` policy in Spacelift covers what only a plan can show:
+
+- Static IAM access keys.
+- Public admin-port ingress.
+- S3 public access misconfiguration.
+- Missing mandatory tags on resources about to be created.
+- Destructive deletes in production without a `breakglass` label.
 
 ## Writing a Rule
 
 Verify the shape of the input before writing the rule against it. The HCL2 parser produces
-`input.variable[name]` as a map, not a list, and a rule written against the wrong shape fails open: it matches
+`input.variable[name]` as a map, not a list. A rule written against the wrong shape fails open: it matches
 nothing, reports nothing, and looks like a pass.
 
-Test both directions. A rule that fires on a broken fixture but not on a clean module is proven; a rule that
+Test both directions. A rule that fires on a broken fixture but not on a clean module is proven. A rule that
 merely produces no output has proven nothing. The `trivy-Trivy` policy in this organization's Spacelift
 account sat attached to nothing for months, reporting success on every run it never saw.
 

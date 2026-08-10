@@ -4,9 +4,11 @@ A module's `variable` and `output` blocks are its public API. Everything else is
 shouldn't have to read. This document covers how that interface is declared, validated, described, and
 changed over time.
 
-See [`MODULE_DESIGN.md`](MODULE_DESIGN.md) for how wide the interface should be in the first place,
-[`CODE_STYLE.md`](CODE_STYLE.md) for HCL formatting and naming, and [`DOCUMENTATION.md`](DOCUMENTATION.md)
-for how the interface is written up in the README.
+Three related documents cover the surrounding decisions:
+
+- [`MODULE_DESIGN.md`](MODULE_DESIGN.md): how wide the interface should be in the first place.
+- [`CODE_STYLE.md`](CODE_STYLE.md): HCL formatting and naming.
+- [`DOCUMENTATION.md`](DOCUMENTATION.md): how the interface is written up in the README.
 
 ## Variable Blocks
 
@@ -46,7 +48,7 @@ description.
 ## Validation
 
 Validate close to the variable. A `validation` block fails at plan time with a message the module author
-wrote; the same bad value reaching the provider fails at apply time with a message nobody controls.
+wrote. The same bad value reaching the provider fails at apply time with a message nobody controls.
 
 - Validate values with known constraints, mutually exclusive inputs, and at-least-one-of input sets.
 - Validate a string format where the downstream provider error would be less clear than a local one.

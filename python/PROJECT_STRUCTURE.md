@@ -18,7 +18,7 @@ Each module has exactly one responsibility. When a module starts doing two of th
 | `cli.py` | argparse setup and the `main(argv) -> int` entry point only. No business logic. |
 | `errors.py` | Exception types only. No behaviour. |
 | `logging.py` | Console logging setup only. Each project vendors its own copy rather than depending on a shared package; see CODING_STANDARDS.md's "Optional Dependencies" section. |
-| `models.py` | Data shapes (dataclasses) and their own validation/normalisation. No I/O, no AWS/DB calls. |
+| `models.py` | Data shapes (dataclasses) and their own validation/normalization. No I/O, no AWS/DB calls. |
 | `validation.py` | Input validation rules shared across models, independent of any one model. |
 | A domain module per concern (`manager.py`, `db_extract.py`, `db_client.py`) | Orchestration and I/O for one concern. |
 
@@ -50,6 +50,6 @@ function further.
 ## Package `__init__.py`
 
 - Import and re-export the package's public surface (exceptions, main entry functions, models), but never
-  import `.cli` from `__init__.py`. Keeping `cli.py`'s `argparse`/logging-library imports out of the package's
-  bare `import package_name` means the package stays importable for version checks and tests without pulling
-  in the CLI's dependency chain.
+  import `.cli` from `__init__.py`. That keeps `cli.py`'s `argparse` and logging-library imports out of a bare
+  `import package_name`. The package stays importable for version checks and tests, without pulling in the
+  CLI's dependency chain.

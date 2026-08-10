@@ -27,9 +27,9 @@ That runs:
 python -m unittest discover -s tests -v
 ```
 
-This includes `tests/test_scaffold.py`, which copies `skills/python-standards/templates/` into a temporary
+This includes `tests/test_scaffold.py`. It copies `skills/python-standards/templates/` into a temporary
 directory, renames the `example_package`/`example-package` placeholders, and runs the generated project's own
-test suite, proving the scaffold template stays valid as the standards evolve.
+test suite. That proves the scaffold template stays valid as the standards evolve.
 
 ## Linting
 
@@ -42,8 +42,8 @@ This lints every tracked Python file in the repository, including the example pr
 
 ## Installing the skill
 
-Symlink this domain's skill directory into your personal Claude Code skills directory so `SKILL.md`'s
-relative links to the docs in this same `python/` directory keep working:
+Symlink this domain's skill directory into your personal Claude Code skills directory. `SKILL.md`'s relative
+links to the docs in this same `python/` directory then keep working:
 
 ```bash
 ln -s ~/repos/reference/standards/python/skills/python-standards ~/.claude/skills/python-standards

@@ -44,12 +44,12 @@ organization shipped that exact mistake and corrected it before any version was 
 
 A resource created from a vendor's template or integration keeps the name that vendor gave it, whatever
 this standard says. The `trivy-Trivy` context and its matching policy came from Spacelift's Trivy
-integration; renaming them would break the correspondence with the vendor's own documentation and mounted
-scripts for no gain.
+integration. Renaming them would break the correspondence with the vendor's own documentation and mounted
+scripts, for no gain.
 
-This is the same carve-out that [`../terraform/CODE_STYLE.md`](../terraform/CODE_STYLE.md) makes for tag
-keys such as `Name` and `kubernetes.io/role/elb`: house conventions govern what this organization creates,
-not what it consumes.
+This is the same carve-out that [`../terraform/CODE_STYLE.md`](../terraform/CODE_STYLE.md) makes for tag keys
+such as `Name` and `kubernetes.io/role/elb`. House conventions govern what this organization creates, not what
+it consumes.
 
 ## Spaces Mirror the AWS Organization
 

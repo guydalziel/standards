@@ -1,7 +1,7 @@
 # Terraform File Layout
 
-A numbered-prefix convention for splitting a Terraform/OpenTofu root module or reusable module into files, so
-the file name alone tells you where in the config → vars → resources → outputs pipeline something lives,
+A numbered-prefix convention for splitting a Terraform/OpenTofu root module or reusable module into files.
+The file name alone tells you where something lives in the config → vars → resources → outputs pipeline,
 without opening it. Derived from house Terraform stacks (`kubeadm-aws-spot`, `aws-vpc-lookup`,
 `aws-security-group`, `tf-aws-network-vpc`) after auditing them for drift. Three different names were in use
 for the same file before this was written down.
@@ -40,27 +40,29 @@ this VPC," not three unrelated features.
 
 `70-main.tf` itself keeps the literal name `main` in the common case, where a config's resources are one
 cohesive block worth reading together. See `aws-ec2-instances/70-main.tf` (AMI lookup + instances + rendered
-inventory) or `aws-security-group/70-main.tf`. A config is only allowed to rename `70-main.tf` to something
-domain-specific (`70-network.tf`) when it also uses `71-`/`72-` splits, so the rename signals "this is the
-first of several," not "I felt like a different name today."
+inventory) or `aws-security-group/70-main.tf`. A config may rename `70-main.tf` to something domain-specific,
+such as `70-network.tf`, only when it also uses `71-`/`72-` splits. The rename then signals "this is the first
+of several", not "I felt like a different name today".
 
 Do not invent a one-off numbered slot for a single resource or module call that doesn't need its own file. See
 Anti-Pattern, below.
 
 ## Anti-Pattern: an Ad Hoc Numbered Slot
 
-`aws-ec2-instances` originally had a `60-security.tf` holding one `module "sg_k8s_cluster"` call, given its own
-number for no structural reason: it wasn't a data source, a distinct sub-concern of `70`, or anything else the
-numbering scheme has a category for. It was folded into `70-main.tf`. A module or resource call belongs in
+`aws-ec2-instances` originally had a `60-security.tf` holding one `module "sg_k8s_cluster"` call. It had its
+own number for no structural reason. It wasn't a data source, a distinct sub-concern of `70`, or anything else
+the numbering scheme has a category for. It was folded into `70-main.tf`. A module or resource call belongs in
 `70-main.tf` (or an earned `71-`/`72-` split) unless it is itself one of the five categories above.
 
 ## Reusable Modules
 
 A reusable module (no backend, often no `locals`/`data`) still uses the same numbering with the non-applicable
-files simply absent. See `aws-vpc-lookup` (`00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `40-data.tf`,
-`90-outputs.tf`, no `70-main.tf` since the module has no resources of its own, only data lookups) and
-`aws-security-group` (`00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `70-main.tf`, `90-outputs.tf`, no
-`40-data.tf` since it has no data sources).
+files simply absent. Two house examples:
+
+- `aws-vpc-lookup`: `00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `40-data.tf`, `90-outputs.tf`. No
+  `70-main.tf`, since the module has no resources of its own, only data lookups.
+- `aws-security-group`: `00-providers.tf`, `20-variables.tf`, `30-locals.tf`, `70-main.tf`, `90-outputs.tf`.
+  No `40-data.tf`, since it has no data sources.
 
 ## Fixed File Names Outside This Scheme
 
@@ -70,10 +72,10 @@ they are never renamed into the numbered scheme. `terraform.tfvars` (real values
 `python/SECURITY.md` standards for why real values never enter git history in the first place.
 
 A root module commits `.terraform.lock.hcl`, so every contributor and the CI runner resolve the same provider
-versions rather than each re-resolving the constraint. A reusable module doesn't, since its lock file records
-the versions that happened to suit the module's own test run and has no authority over a consumer, whose root
-module does the resolving. Review a lock file diff on its own; a provider hash change buried in a feature
-branch is how an unintended upgrade ships.
+versions rather than each re-resolving the constraint. A reusable module doesn't. Its lock file records the
+versions that happened to suit the module's own test run, and it has no authority over a consumer. The
+consumer's root module does the resolving. Review a lock file diff on its own; a provider hash change buried
+in a feature branch is how an unintended upgrade ships.
 
 The generated `.terraform/` directory is never committed, in either case.
 
@@ -89,11 +91,11 @@ $ cp terraform/gitignore/module.gitignore ~/src/aws-security-group/.gitignore
 ```
 
 Neither file names an example or test directory. Git matches a pattern containing no slash at every depth, so
-`terraform.tfvars` covers `example/terraform.tfvars` too, and a module that adds a directory later needs no
-edit. A repository-specific entry is the exception, not the pattern to follow: `.trivyignore` in
-`aws-application-load-balancer` earns its place by carrying a documented rule suppression, whereas an entry
-covering someone's local scratch directory belongs in `~/.config/git/ignore`, not in a repository every
-consumer reads.
+`terraform.tfvars` covers `example/terraform.tfvars` too. A module that adds a directory later needs no edit.
+
+A repository-specific entry is the exception, not the pattern to follow. `.trivyignore` in
+`aws-application-load-balancer` earns its place by carrying a documented rule suppression. An entry covering
+someone's local scratch directory belongs in `~/.config/git/ignore`, not in a repository every consumer reads.
 
 Ignoring a file does not untrack one already committed. Where a repository has a lock file in its history,
 `git rm --cached .terraform.lock.hcl` removes it from the index while leaving the local copy in place.

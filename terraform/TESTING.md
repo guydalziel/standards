@@ -9,13 +9,14 @@ Every stack's CI pipeline runs, on every commit:
 - `tofu validate`
 - A linter (`tflint`) for semantic issues `validate` doesn't catch: unused variables, provider-specific
   argument mistakes.
-- A security scanner (`checkov` or `trivy`) to catch misconfigurations, such as a public S3 bucket or an
-  overly permissive security group rule, before they reach `apply`. `tfsec` covered the same ground but was
-  folded into Trivy in 2023 and is no longer developed as a standalone tool.
+- A security scanner (`checkov` or `trivy`) to catch misconfigurations before they reach `apply`. A public S3
+  bucket and an overly permissive security group rule are the usual finds. `tfsec` covered the same ground but
+  was folded into Trivy in 2023 and is no longer developed as a standalone tool.
 
-A reusable module runs two further checks, covered in [`DOCUMENTATION.md`](DOCUMENTATION.md):
-`terraform-docs --output-check`, which fails on a generated README block that no longer matches the HCL, and
-a section-order check over the README. A root module carries no generated block and needs neither.
+A reusable module runs two further checks, both covered in [`DOCUMENTATION.md`](DOCUMENTATION.md). The first
+is `terraform-docs --output-check`, which fails on a generated README block that no longer matches the HCL.
+The second is a section-order check over the README. A root module carries no generated block and needs
+neither.
 
 Run `fmt` and `validate` locally before opening a review rather than waiting for the pipeline to report what
 a two-second command would have. Where `validate` can't run locally because providers can't be downloaded,
@@ -37,9 +38,9 @@ be wrong while still being valid HCL.
 ## Plan Idempotency
 
 A `terraform plan` run twice in a row against unchanged infrastructure should produce no diff. A stack that
-shows perpetual drift on repeated plans usually means a provider default is fighting a resource argument, or a
-value is being derived non-deterministically, such as an unpinned AMI lookup. Treat a non-empty repeat-plan as
-a bug in the stack, not as expected noise.
+shows perpetual drift on repeated plans usually has one of two causes. Either a provider default is fighting a
+resource argument, or a value is derived non-deterministically, such as an unpinned AMI lookup. Treat a
+non-empty repeat-plan as a bug in the stack, not as expected noise.
 
 ## No Manual Changes
 

@@ -1,16 +1,16 @@
 # Terraform Documentation and Examples
 
-Every module, root or reusable, has a `README.md`. A reusable module's README has a specific job: let a
+Every module, root or reusable, has a `README.md`. A reusable module's README has a specific job. It lets a
 consumer decide whether the module fits, copy a correct usage example, and understand the contract without
-reading the implementation first.
+reading the implementation.
 
 Prose here follows the house writing standard in [`../writing/`](../writing/README.md). What follows is
 Terraform-specific structure on top of it.
 
 ## Section Order
 
-A reusable module's README has three kinds of section: an opening, a reference block that `terraform-docs`
-generates from the HCL, and narrative sections maintained by hand. Use this order:
+A reusable module's README has three kinds of section. They are an opening, a reference block that
+`terraform-docs` generates from the HCL, and narrative sections maintained by hand. Use this order:
 
 | Section | Source |
 |---------|--------|
@@ -48,10 +48,10 @@ Every module repository carries a `.terraform-docs.yml` copied verbatim from
 module that edits its local copy has forked the format rather than adopted it.
 
 [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) does the mechanical part of adopting this.
-It copies the config in, sets the H1 to the module name, inserts the markers into their slot after Usage,
-adds the documentation CI include where the module has no pipeline, and regenerates. It then names the
-hand-written sections still missing, which is the part that needs judgment about the module. Re-running it is
-safe, since each step checks for its own result first.
+It copies the config in, sets the H1 to the module name, and inserts the markers into their slot after Usage.
+It also adds the documentation CI include where the module has no pipeline, then regenerates. It then names
+the hand-written sections still missing. That's the part that needs judgement about the module. Re-running it
+is safe, since each step checks for its own result first.
 
 Regenerate from the module root:
 
@@ -73,24 +73,26 @@ Three rules follow from generation:
   stale block, so a forgotten regeneration blocks the merge request rather than reaching a consumer.
 
 `terraform-docs` merges managed resources and data sources into one table. The house config splits them on
-resource mode, because "what does this create" and "what does this expect to already exist" are different
-questions for a consumer.
+resource mode. "What does this create" and "what does this expect to already exist" are different questions
+for a consumer.
 
 Two CI jobs enforce all of this, both defined in
 [`ci/module-docs.gitlab-ci.yml`](ci/module-docs.gitlab-ci.yml). `terraform_docs` runs `--output-check` and
-fails on a stale generated block. `readme_sections` checks the H1, the purpose statement, the marker pair,
-and the section order above, so a module can neither drop a hand-written section nor reorder the generated
-ones by forking its config. A module already on [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml) inherits
-both. A module not yet on the shared pipeline includes the documentation file directly, which gates the
-README without also turning on the linter, the scanner, and the policy set.
+fails on a stale generated block. `readme_sections` checks the H1, the purpose statement, the marker pair, and
+the section order above. A module can therefore neither drop a hand-written section nor reorder the generated
+ones by forking its config.
+
+A module already on [`ci/module.gitlab-ci.yml`](ci/module.gitlab-ci.yml) inherits both. A module not yet on
+the shared pipeline includes the documentation file directly. That gates the README without also turning on
+the linter, the scanner, and the policy set.
 
 ## The Pre-Commit Hook
 
 Regenerating by hand works, and the gate catches you when you forget. The hook in
-[`docs/pre-commit`](docs/pre-commit) removes the forgetting: it regenerates the block as part of the commit,
-so an HCL change and its documentation reach GitLab together instead of costing a failed pipeline and a
-second push. [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) installs it. A clone already on
-the standard adopts it with a copy:
+[`docs/pre-commit`](docs/pre-commit) removes the forgetting. It regenerates the block as part of the commit,
+so an HCL change and its documentation reach GitLab together. That costs no failed pipeline and no second
+push. [`docs/bootstrap-module-docs.sh`](docs/bootstrap-module-docs.sh) installs it. A clone already on the
+standard adopts it with a copy:
 
 ```console
 $ cp terraform/docs/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
@@ -106,7 +108,7 @@ Two behaviours are worth knowing about:
 - It generates from the staged content rather than the working tree, because the commit is what reaches CI.
   An unstaged edit to a variable stays out of the block.
 - It writes and stages `README.md` only where the working copy still matches the staged one. Where the README
-  carries unstaged edits of its own, overwriting it would discard work nobody offered, so the hook stops and
+  carries unstaged edits of its own, overwriting it would discard work nobody offered. The hook stops and
   asks you to stage or stash first.
 
 The hook runs the same pinned image as the gate, and falls back to a native `terraform-docs` only where its

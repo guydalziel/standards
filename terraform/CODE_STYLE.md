@@ -1,7 +1,7 @@
 # Terraform Code Style
 
 Formatting, naming, and expression conventions for Terraform/OpenTofu HCL. This covers what goes *inside* a
-file; see [`FILE_LAYOUT.md`](FILE_LAYOUT.md) for which file a block belongs in, and
+file. See [`FILE_LAYOUT.md`](FILE_LAYOUT.md) for which file a block belongs in, and
 [`INTERFACE.md`](INTERFACE.md) for the variable and output contract a module exposes to its callers.
 
 ## Formatting
@@ -32,12 +32,12 @@ file; see [`FILE_LAYOUT.md`](FILE_LAYOUT.md) for which file a block belongs in, 
 - Avoid `this`, `main`, or `default` as a resource label unless the module has exactly one obvious object of
   that type. This rule is about resource labels, not file names; `70-main.tf` remains the correct file name in
   the common case (see [`FILE_LAYOUT.md`](FILE_LAYOUT.md)).
+
 ## Tag Keys
 
 A house-defined tag key is lowercase, with hyphens between words: `environment`, `managed-by`,
-`subnet-number`. Tag keys are case-sensitive in AWS, so a mix of `Environment` and `environment` across an
-estate produces two unrelated keys, two cost-allocation series, and IAM conditions that match neither
-reliably.
+`subnet-number`. Tag keys are case-sensitive in AWS. A mix of `Environment` and `environment` across an estate
+produces two unrelated keys, two cost-allocation series, and IAM conditions that match neither reliably.
 
 - Every resource that supports tags gets `environment`, `owner`, and `managed-by = "terraform"` at minimum,
   plus `project` where the stack belongs to a named piece of work. Propagate these through a shared `locals`
@@ -57,13 +57,16 @@ reliably.
 Every resource that supports tags sets `Name`, including the resource types that already carry a native
 `name`, `family`, or `stage_name` argument.
 
-Setting it only where AWS provides no other label is the more economical rule, and it is the one this estate
-followed by habit before the rule was written down. It was dropped for two reasons. Enforcement is the first:
-a rule that exempts resource types needs a list of them, and that list has to track every provider release
-that adds tag support to a type. "Declares tags, therefore declares `Name`" needs no list and is checked by
-`policy/module.rego`. The second is that a native `name` and a `Name` tag are not interchangeable to
-everything downstream. A tag is what cost allocation, Resource Groups, tag-based IAM conditions, and most
-third-party tooling can actually see; a resource argument is not.
+Setting it only where AWS provides no other label is the more economical rule. This estate followed that rule
+by habit before anything was written down. It was dropped for two reasons.
+
+Enforcement is the first. A rule that exempts resource types needs a list of them, and that list has to track
+every provider release that adds tag support. "Declares tags, therefore declares `Name`" needs no list and is
+checked by `policy/module.rego`.
+
+The second is that a native `name` and a `Name` tag are not interchangeable to everything downstream. A tag is
+what cost allocation, Resource Groups, tag-based IAM conditions, and most third-party tooling can actually
+see; a resource argument is not.
 
 The duplication this produces on a resource such as `aws_lb` is the accepted cost.
 
@@ -71,9 +74,13 @@ The duplication this produces on a resource such as `aws_lb` is the accepted cos
 gets its own value rather than all sharing the module's name: `web-alb`, `web-alb-https`, `web-alb-tg-8080`.
 
 Changing an existing tag key is a remove-and-add, not a rename. Before applying one to live infrastructure,
-check whether the old key is activated as a cost allocation tag (the history under it doesn't migrate) or
-referenced in an IAM or SCP condition such as `aws:ResourceTag/Environment` (which stops matching). See
-[`TESTING.md`](TESTING.md) for the plan review this warrants.
+check two things:
+
+- Whether the old key is activated as a cost allocation tag. The history under it doesn't migrate.
+- Whether it's referenced in an IAM or SCP condition such as `aws:ResourceTag/Environment`, which stops
+  matching.
+
+See [`TESTING.md`](TESTING.md) for the plan review this warrants.
 
 ## Expressions
 
@@ -98,8 +105,8 @@ referenced in an IAM or SCP condition such as `aws:ResourceTag/Environment` (whi
 
 ## Collections
 
-- Pick the collection type by what it guarantees: a list when order matters, a set when uniqueness matters and
-  order doesn't, a map when stable identity matters.
+- Pick the collection type by what it guarantees. Use a list when order matters, a set when uniqueness matters
+  and order doesn't, and a map when stable identity matters.
 - Use a map with stable keys for `for_each`. A key derived from a list index or from provider-returned order
   destroys and re-creates resources whenever the underlying collection shifts.
 - Sort any list exposed through an output, and convert a set to a sorted list before exposing it. Provider

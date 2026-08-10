@@ -54,10 +54,10 @@ could have caught it.
 rich_rule: 'rule family="ipv4" source address="{{ vpc_cidr }}" protocol value="4" accept'
 ```
 
-**Check:** any module argument that names a protocol, port, or option via a string the *target OS* resolves
-(not Ansible itself) needs verifying against that OS, not just against the module's own documentation. Prefer
-the numeric/unambiguous form when one exists, precisely because name resolution is a second, OS-specific
-lookup a reviewer can't see from the YAML alone.
+**Check:** some module arguments name a protocol, port, or option through a string the *target OS* resolves,
+rather than Ansible itself. Verify those against that OS, not just against the module's own documentation.
+Prefer the numeric or otherwise unambiguous form where one exists. Name resolution is a second, OS-specific
+lookup that a reviewer can't see from the YAML alone.
 
 ## `changed_when` / `failed_when` on Every `command`/`shell` Task
 
@@ -82,8 +82,8 @@ is the pattern to copy:
 ## `become` and `delegate_to` Are Independent
 
 `delegate_to: localhost` does **not** cancel a play's inherited `become: true`. `kubeconfig_fetch` runs in a
-play with `become: true` (needed for the tasks that read root-owned files on the remote control node), but
-its two `delegate_to: localhost` tasks explicitly override with `become: false`:
+play with `become: true`, which the tasks that read root-owned files on the remote control node need. Its two
+`delegate_to: localhost` tasks therefore override it explicitly with `become: false`:
 
 ```yaml
 - name: Point the fetched kubeconfig at the SSH-tunnelled local port

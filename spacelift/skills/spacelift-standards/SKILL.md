@@ -12,8 +12,8 @@ Applies to any Spacelift resource: spaces, stacks, modules, policies, contexts, 
 ## Naming
 
 Read [`../../NAMING.md`](../../NAMING.md) before creating a resource, not after. Spacelift derives an
-identifier from the name at creation and never revises it, so a name typed as `AWS plan baseline` leaves a
-permanent `aws-plan-baseline` identifier alongside it.
+identifier from the name at creation and never revises it. A name typed as `AWS plan baseline` therefore
+leaves a permanent `aws-plan-baseline` identifier alongside it.
 
 Flag, and fix if asked to:
 
@@ -28,7 +28,7 @@ Do not rename a resource created from a vendor template or integration. `trivy-T
 ## Before Adding a Policy or Context
 
 Check whether one already exists. This account carried an unattached `trivy-Trivy` context and a matching
-plan policy for some time; a second, worse implementation was written before anyone noticed the first. List
+plan policy for some time. A second, worse implementation was written before anyone noticed the first. List
 existing contexts and policies, and check what they are attached to, before building.
 
 A policy or context attached to nothing does nothing. Attachment is the thing worth verifying, not

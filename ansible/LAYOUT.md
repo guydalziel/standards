@@ -23,10 +23,10 @@ exception: version pins never live here even though they're technically role-tun
 
 ## `tasks/main.yml` Task Naming
 
-A task's `name:` states the effect, not the mechanism, and says which hosts it matters for when that's not
-obvious from the play: `Allow Calico IP-in-IP overlay traffic (all nodes)`, `Generate a fresh join command on
-the control node`, not `Run firewalld module` or `Task 3`. A reader scanning `ansible-playbook --list-tasks`
-output should understand what the playbook does without opening a single file.
+A task's `name:` states the effect, not the mechanism. It also says which hosts it matters for, where that
+isn't obvious from the play. Write `Allow Calico IP-in-IP overlay traffic (all nodes)` or `Generate a fresh
+join command on the control node`, not `Run firewalld module` or `Task 3`. A reader scanning
+`ansible-playbook --list-tasks` output should understand what the playbook does without opening a single file.
 
 ## `site.yml` Play Structure
 
@@ -45,14 +45,14 @@ One play per logical stage, tagged so a stage can run alone:
 ```
 
 Play `hosts:` is as narrow as the roles inside it require. `kubeadm_init` and `cni_calico` only make sense on
-the control node, so that play targets `hosts: control`, not the whole `k8s` group, even though a broader
-target would "work" by skipping via `when:`. Scoping via `hosts:` is what makes `ansible-playbook --list-hosts`
-an accurate answer to "what does this play touch," instead of something you have to read every task's `when:`
-to determine.
+the control node. That play therefore targets `hosts: control`, not the whole `k8s` group, even though a
+broader target would "work" by skipping via `when:`. Scoping via `hosts:` is what makes
+`ansible-playbook --list-hosts` an accurate answer to "what does this play touch". The alternative is reading
+every task's `when:` to determine it.
 
-Play order encodes the real dependency chain, since Ansible runs plays top to bottom: init-and-CNI before
-join (a worker's join step delegates a token-generation task to the control node, so control must already be
-initialized), join before the final verify-and-fetch play.
+Play order encodes the real dependency chain, since Ansible runs plays top to bottom. Init-and-CNI comes
+before join, because a worker's join step delegates a token-generation task to the control node, so control
+must already be initialized. Join comes before the final verify-and-fetch play.
 
 ## `ansible.cfg` and `requirements.yml`
 

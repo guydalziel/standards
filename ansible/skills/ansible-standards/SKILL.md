@@ -1,6 +1,6 @@
 ---
 name: ansible-standards
-description: House Ansible conventions for role layout, centralized version/config management, and runtime correctness (idempotency, module argument semantics, changed_when/failed_when, become/delegate_to). Use when writing or reviewing Ansible playbooks, roles, or tasks.
+description: 'Use when writing or reviewing Ansible: playbooks, roles, task files, group_vars, inventory, or ansible-lint and molecule runs. Also use when a task is not idempotent, reports changed every run, needs changed_when or failed_when, or mixes become with delegate_to.'
 ---
 
 # Ansible Standards

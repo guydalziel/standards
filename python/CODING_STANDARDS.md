@@ -35,9 +35,9 @@ cites the concrete convention it comes from; this is not generic Python advice.
   `"""Loops through hosted zones and checks each one."""`.
 - Do not add multi-paragraph docstrings or inline comments explaining *what* code does. Well-named
   identifiers already do that. Reserve comments for a genuinely non-obvious *why*: a hidden constraint, a
-  workaround for a specific bug, or behaviour that would surprise a reader (for example, the comment above
-  `_STDLIB_LEVEL_EQUIVALENTS` in `py-cli-common`'s `logging.py` explaining that stdlib logging has no `TRACE`
-  or `SUCCESS` level).
+  workaround for a specific bug, or behaviour that would surprise a reader. The comment above
+  `_STDLIB_LEVEL_EQUIVALENTS` in `py-cli-common`'s `logging.py` is the house example. It explains that stdlib
+  logging has no `TRACE` or `SUCCESS` level.
 
 ## Type Hints
 
@@ -72,14 +72,14 @@ cites the concrete convention it comes from; this is not generic Python advice.
 ## Optional Dependencies
 
 - Import optional third-party runtime dependencies (`boto3`, `loguru`) lazily, inside the function or method
-  that needs them, guarded by `except ModuleNotFoundError` raising the package's `DependencyError` with a clear
-  message. See `Route53Manager._build_default_client` and `aws-route53-manager`'s own `logging.py`'s
-  `_get_loguru_logger`.
+  that needs them. Guard the import with `except ModuleNotFoundError`, raising the package's `DependencyError`
+  with a clear message. See `Route53Manager._build_default_client` and `aws-route53-manager`'s own
+  `logging.py`'s `_get_loguru_logger`.
 - This keeps `import package_name` itself always safe, even in an environment missing some of the declared
   dependencies. This is useful for introspection, version checks, and fast test collection.
 - A module may also guard a module-level third-party import with a `try`/`except ModuleNotFoundError` that
-  defines fallback exception classes, so the module can still be imported for its type names even without the
-  dependency installed (see the `BotoCoreError`/`ClientError` fallback at the top of `manager.py`).
+  defines fallback exception classes. The module can then still be imported for its type names without the
+  dependency installed. See the `BotoCoreError`/`ClientError` fallback at the top of `manager.py`.
 
 ## Linting and Formatting
 

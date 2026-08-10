@@ -6,9 +6,9 @@
   roles, shared config files) or from AWS Secrets Manager. Never hard-code a credential, and never log one:
   `db-extract-events`'s `secrets_manager.py` retrieves and validates a DB credential but never logs the parsed
   `DbSecret` object itself.
-- Never commit a token, API key, or password to any tracked file. When a project depends on a private package
-  registry, the auth token is supplied via an environment variable or CI/CD variable, never written into
-  `pyproject.toml`, `.gitlab-ci.yml`, or any other committed file.
+- Never commit a token, API key, or password to any tracked file. Where a project depends on a private
+  package registry, an environment variable or CI/CD variable supplies the auth token. It's never written
+  into `pyproject.toml`, `.gitlab-ci.yml`, or any other committed file.
 
 ## Validating External Input
 
@@ -43,8 +43,8 @@
 
 - Pin dependency minimums with `>=`, never an unpinned latest and never an exact `==` pin without a specific
   reason. Keep `dev` extras (`pytest`, `ruff`) isolated from runtime `dependencies`.
-- Review any new third-party dependency for whether it needs to be a hard runtime dependency or can be
-  imported lazily behind a `DependencyError` (see CODING_STANDARDS.md's "Optional Dependencies" section).
+- Review any new third-party dependency. Decide whether it needs to be a hard runtime dependency, or can be
+  imported lazily behind a `DependencyError`. See CODING_STANDARDS.md's "Optional Dependencies" section.
 
 ## CI and Local Checks
 

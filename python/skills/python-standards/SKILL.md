@@ -1,6 +1,6 @@
 ---
 name: python-standards
-description: House standards for small Python CLI/tooling projects (naming, structure, error handling, security, testing, hatch/ruff tooling). Use when writing or reviewing Python code in this style, or scaffolding a new project of this kind.
+description: 'Use when writing, reviewing, or scaffolding a small Python command-line tool that talks to AWS or a database, or when touching pyproject.toml, hatch, or ruff config in one. Not a general Python style guide: not for web applications, data science notebooks, or long-running services.'
 ---
 
 # Python Standards
@@ -38,5 +38,5 @@ Read [`../../TESTING.md`](../../TESTING.md).
 
 ## Build and CI Setup
 
-Read [`../../BUILD.md`](../../BUILD.md) for this repo's own conventions, and use the copied
-`.gitlab-ci.yml`/`BUILD.md` in the new project as the starting point for that project's own build docs.
+Read [`../../BUILD.md`](../../BUILD.md) for this repo's own conventions. Use the copied `.gitlab-ci.yml` and
+`BUILD.md` in the new project as the starting point for that project's own build docs.
