@@ -1,8 +1,8 @@
 # Number Expression
 
 Adapted from the USU Engineering Writing Center's number-expression rules for software engineering
-documentation. The one significant adaptation is the identifiers exception below; software prose refers to
-port numbers, exit codes, and version numbers constantly, and those are never spelled out regardless of
+documentation. The one significant adaptation is the identifiers exception below. Software prose refers to
+port numbers, exit codes, and version numbers constantly. Those are never spelled out, regardless of
 magnitude.
 
 ## The Base Rule
@@ -32,17 +32,17 @@ regardless of the zero-through-nine rule above. These are labels, not counted qu
 
 ## Measured Quantities
 
-A measured quantity (a size, a duration, a distance, a temperature, money) is a numeral even below 10,
-because it's a measurement, not a count of discrete things.
+A measured quantity is a numeral even below 10, because it's a measurement rather than a count of discrete
+things. That covers a size, a duration, a distance, a temperature, and money.
 
 - "A 4 GB image", not "a four GB image."
 - "The task waits 5 seconds before retrying."
 
 ## Units
 
-- Abbreviate the unit after a numeral, with a space between them: `5 GB`, `300 ms`, not `5GB` or `300ms` (an
-  exception for identifiers that are conventionally written without a space, such as most CLI flags and
-  environment variable values, which follow the tool's own convention instead).
+- Abbreviate the unit after a numeral, with a space between them: `5 GB` and `300 ms`, not `5GB` or `300ms`.
+  Identifiers conventionally written without a space are the exception; most CLI flags and environment
+  variable values follow the tool's own convention instead.
 - Write the unit symbol in the singular: `10 GB`, never `10 GBs`.
 - Spell out a unit in non-numeric, general prose: "measured in seconds," not "measured in s."
 - For a value below 1.0, keep the leading zero: `0.5`, never `.5`.

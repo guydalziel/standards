@@ -6,8 +6,8 @@ follows the British logical convention, not the American one.
 
 ## Commas
 
-- Place a comma before a coordinating conjunction (`and`, `but`, `or`, `so`, `nor`, `for`, `yet`) joining two
-  independent clauses: "The role passed lint, but it still crashed at runtime."
+- Place a comma before a coordinating conjunction that joins two independent clauses: "The role passed lint,
+  but it still crashed at runtime." The conjunctions are `and`, `but`, `or`, `so`, `nor`, `for`, and `yet`.
 - Use a comma after an introductory phrase or clause: "After the merge, run the full suite."
 - Use the Oxford comma before the final item in a list of three or more: "Python, Terraform, and Ansible."
 - Use commas between coordinate adjectives before a noun: "a direct, practical approach."
@@ -20,10 +20,10 @@ follows the British logical convention, not the American one.
 
 ## Semicolons
 
-Join two independent clauses with a semicolon when a transitional word (`however`, `therefore`,
-`furthermore`, `consequently`) sits between them: "The change looked safe; however, it broke a downstream
-consumer." A semicolon can also simply join two closely related independent clauses without a conjunction:
-"The build passed; the deploy still failed."
+Join two independent clauses with a semicolon when a transitional word sits between them. The usual ones are
+`however`, `therefore`, `furthermore`, and `consequently`: "The change looked safe; however, it broke a
+downstream consumer." A semicolon can also join two closely related independent clauses without a
+conjunction: "The build passed; the deploy still failed."
 
 ## Sentence Fragments and Run-ons
 
@@ -75,11 +75,14 @@ are:" needs a noun after `are`, not a colon).
 
 ## Subject-Verb Agreement
 
-A singular subject takes a singular verb even when other nouns sit between them: "The list of dependencies
-is long," not "are long," since `list` is the subject, not `dependencies`.
+A singular subject takes a singular verb even when other nouns sit between them. Write "The list of
+dependencies is long," not "are long": `list` is the subject, not `dependencies`.
 
 ## Homophones and Near-Misses
 
-Check these on review, since they pass spell-check clean either way: `affect` (verb, to influence) versus
-`effect` (usually a noun, the result); `their`/`they're`/`there`; `its` (possessive) versus `it's`
-(`it is`); `principle` (a rule) versus `principal` (primary, or a person in charge).
+Check these on review, since they pass spell-check clean either way.
+
+- `affect` (verb, to influence) versus `effect` (usually a noun, the result).
+- `their` versus `they're` versus `there`.
+- `its` (possessive) versus `it's` (`it is`).
+- `principle` (a rule) versus `principal` (primary, or a person in charge).

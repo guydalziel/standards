@@ -62,21 +62,21 @@ the one that matches the word's role in the sentence:
 Never change the spelling of:
 
 - A proper noun, product name, or third-party API/field name, even when the vendor spells it the American
-  way. The GNU General Public **License** is named that way regardless of British `licence`/`license` rules;
-  an AWS API field called `Color` or `Authorization` stays exactly as AWS spells it.
+  way. The GNU General Public **License** is named that way regardless of British `licence`/`license` rules.
+  An AWS API field called `Color` or `Authorization` stays exactly as AWS spells it.
 - A code identifier: a variable, function, class, file, or package name. Renaming
   `aws_cost_analysis.get_daily_colors()` to `get_daily_colours()` breaks the code; don't do it. Spelling
   rules apply to prose, not to the language a program is written in.
-- `dialog` when it names a UI element (a "dialog box"), since that's the fixed technical term software
-  documentation uses regardless of the general `dialogue` spelling rule above.
+- `dialog` when it names a UI element, such as a "dialog box". That's the fixed technical term software
+  documentation uses, whatever the general `dialogue` rule above says.
 - **`program`**, when it means a computer program. Even mainstream British English spells this one the
-  American way; `programme` is reserved for a broadcast, a schedule, or a plan of action, none of which come
+  American way. `programme` is reserved for a broadcast, a schedule, or a plan of action. None of those come
   up often in engineering documentation.
 
 ## Quotation Punctuation
 
-Use logical (British) punctuation with quotation marks: a comma or full stop goes inside the closing
-quotation mark only when it's actually part of the quoted material, otherwise it goes outside.
+Use logical (British) punctuation with quotation marks. A comma or full stop goes inside the closing quotation
+mark only when it's part of the quoted material. Otherwise it goes outside.
 
 - A task's name should state "the effect", not "the mechanism". The comma and full stop aren't part of
   either quoted word, so both sit outside the closing quotation mark.
